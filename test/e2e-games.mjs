@@ -10,6 +10,10 @@ const SECS = +(process.env.SECS || 30);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const errors = [];
 const PLAY = {
+  async leilao(P) {
+    if (Math.random() < 0.15) { const l = await P.$('.le-lupa:not([disabled])'); if (l) { await l.click(); return; } }
+    const b = await P.$$('.le-bid:not([disabled])'); if (b.length && Math.random() < 0.4) await b[Math.random() * Math.min(2, b.length) | 0].click();
+  },
   async ludo(P) { const d = await P.$('.ld-dice.ready'); if (d) await d.click({ force: true }); const p = await P.$('.ld-pawn.can'); if (p) await p.click({ force: true }); },
   async naval(P) {
     const r = await P.$('#nvReady:not([disabled])'); if (r) await r.click();

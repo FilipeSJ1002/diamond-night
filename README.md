@@ -25,12 +25,13 @@ Android, iPhone) e pode ser **instalado como app**. Sem cadastro e sem banco de 
 | **Go** | tabuleiro 9×9 ou 13×13, ko, contagem por área e komi · 1 contra 1 |
 | **Jogo da Velha 3D** | o jogo do colega: tabuleiro 3D que gira, série de melhor de 1, 3 ou 5 · 1 contra 1 |
 | **Forca: Campanha** | o jogo do colega: 10 ou 25 fases com palavras cada vez maiores, vidas divididas, sozinho ou em turma · 1 a 4 |
-| **Sinuca 3D** | bola 8 (lisas × listradas) numa mesa 3D com física de verdade: a bola desliza e depois rola, tem efeito alto/baixo/lateral, throw no corte, efeito que abre ou fecha na tabela e caçapa que cospe bola na quina; bola na mão depois de falta e 8 cantada · 1 contra 1 |
+| **Sinuca 3D** | mesa 3D com física de verdade: a bola desliza e depois rola, tem efeito alto/baixo/lateral, throw no corte, efeito que abre ou fecha na tabela e caçapa de verdade (boca em ângulo, buraco fora da área de jogo, bola que espirra na quina). Três modos: **Bola 8** (lisas × listradas, 8 cantada), **Bola 9** (sempre na menor; quem matar a 9 ganha) e **Bola da vez** (bolas 1 a 10 valem pontos, falta dá pontos pro outro). Quatro mesas: bar, mesinha do boteco (caçapa larga), mesa grande do clube (caçapa justa) e fliperama neon. Toque pra mirar, pinça pra zoom, ajuste fino e bola na mão fácil de arrastar · 1 contra 1 |
 | **Arremesso 3D** | quadra de rua 3D: cada um com a sua cesta e a sua bola, arraste pra arremessar; quem fizer mais no tempo ganha, com prorrogação · 1 contra 1 |
 | **Pênaltis 3D** | um bate e o outro defende (um pato goleiro!), trocando a cada cobrança; mira + medidor de força contra o pulo escondido do goleiro; 3 ou 5 pra cada e morte súbita · 1 contra 1 |
 | **Pula Barril** | brinquedo de festa em 3D: cada um enfia uma espada num furo do barril; um furo secreto faz o Capitão Pato pular lá de dentro e quem fizer pular perde uma vida; sobra um, ganhou · 2 a 6 |
 | **Tubarão Dentuço** | aperte de 1 a 3 dentes do tubarão por vez; um deles fecha a bocarra. Cada dente a mais vale uma ⭐ de coragem, e uma ⭐ paga uma cutucada secreta (só você descobre se aquele dente morde) · 2 a 6 |
 | **Pescaria** | laguinho 3D que gira com peixes abrindo e fechando a boca; todo mundo pesca ao mesmo tempo e o anzol só fisga boca aberta. Dourado vale 3; mais pontos quando a buzina tocar ganha · 2 a 6 |
+| **Dou-lhe Três!** | leilão de lotes misteriosos (mala perdida, baú da vovó, cofre, garagem, contêiner…): todo mundo vê uma coisa pela fresta, cada um espia sozinho mais uma e tem 2 lupas pra espiar mais. Lances ao vivo com o pato leiloeiro batendo o martelo (dou-lhe uma, dou-lhe duas… vendido!); o lote abre na frente de todo mundo e pode ter diamante, tralha ou mico que custa dinheiro. Mais dinheiro no fim ganha · 2 a 6 |
 
 Pra deixar tudo mais engraçado:
 - **Turma de personagens** desenhados (Dona Neide, Zé Blefe, Tio do Pavê, Bia Fichinha…) com expressões e bordões; você escolhe o seu no menu.
@@ -115,6 +116,7 @@ public/
   js/barril-view.js     tela do Pula Barril (barril 3D que gira, espadas, Capitão Pato; 2D sem WebGL)
   js/tubarao-view.js    tela do Tubarão Dentuço (bocarra 3D, dentes, dedo que cutuca; 2D sem WebGL)
   js/pescaria-view.js   tela da Pescaria (lago 3D, peixes de boca pra cima, varinha e anzóis; 2D sem WebGL)
+  js/leilao-view.js     tela do Dou-lhe Três! (palco, pato leiloeiro com martelo, lotes 3D que abrem; 2D sem WebGL)
   js/table.js           peças comuns das mesas de desenho
   js/fun.js             arremessos, balões com voz, câmera e 3D
   js/chatter.js         quanto os bots falam (descanso entre falas, voz só nos gritos)
@@ -149,13 +151,14 @@ public/
   lib/forca.js          campanha da Forca (fases, vidas, dicas) + bots
   lib/forca-words.js    banco de palavras da Forca
   lib/basquete.js       física determinística do arremesso (o anfitrião valida a cesta) + bots
-  lib/bilhar.js         física da sinuca: deslize/rolamento, giro 3D, choques com atrito, tabela e caçapas (determinística)
-  lib/sinuca.js         regras da bola 8 + bots que testam tacadas com a física de verdade
+  lib/bilhar.js         física da sinuca: deslize/rolamento, giro 3D, choques com atrito, tabela e caçapas; mesas de tamanhos diferentes (determinística)
+  lib/sinuca.js         regras da bola 8, bola 9 e bola da vez + bots que testam tacadas com a física de verdade
   lib/penaltis.js       cobrança, alcance do goleiro, morte súbita + bots batedores e goleiros
   lib/roleta.js         motor dos brinquedos de "buraco secreto": vidas, vez, estrelas, cutucada + bots
   lib/barril.js         Pula Barril (18 furos, uma espada por vez)
   lib/tubarao.js        Tubarão Dentuço (14 dentes, até 3 por vez, coragem e cutucada)
   lib/pescaria.js       lago determinístico em tempo real: anéis, bocas, anzol que chega, peixes que voltam + bots
+  lib/leilao.js         leilão em tempo real: lotes sorteados, o que cada um espiou (segredo), martelo, abertura + bots
 test/                   simulações do motor e testes no navegador
 build.mjs               gera dist/ (minificado) para o deploy
 ```

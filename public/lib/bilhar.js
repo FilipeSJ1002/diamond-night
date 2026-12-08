@@ -15,8 +15,6 @@
 // celular recalcula a mesma tacada pra animar, quadro a quadro, sem mandar o filme pela rede.
 
 export const R = 0.028575;               // raio da bola (57,15 mm)
-export const L = 2.24, W = 1.12;         // área de jogo (mesa de bar, 2,24 × 1,12 m)
-export const HL = L / 2, HW = W / 2;
 const G = 9.81;
 const MU_S = 0.2;        // atrito de deslize bola-pano
 const MU_R = 0.012;      // resistência de rolamento (pano de bar, um pouco mais lento que o de torneio)
@@ -31,14 +29,24 @@ export const FR = 1 / 240; // um quadro da simulação
 const MAX_MOVE = 0.003;    // nenhuma bola anda mais que 3 mm por subpasso
 const MAXT = 40;           // segurança: nenhuma tacada dura mais que isso (s)
 
-// ---------- mesa ----------
-const CM = 0.0884;  // da quina do canto até a ponta da boca, em cada tabela (boca de ~12,5 cm)
-const SM = 0.0675;  // meia boca da caçapa do meio (13,5 cm)
+// ---------- mesas ----------
+// Cada mesa tem a área de jogo (L × W, em metros) e o tamanho das bocas (k: 1 = caçapa normal,
+// maior = mais larga, menor = mais justa). A bola é sempre a mesma, então mesa grande com caçapa
+// justa é bem mais difícil que a mesinha do boteco com caçapa larga.
+export const SPECS = {
+  bar: { L: 2.24, W: 1.12, k: 1 },       // mesa de bar (2,24 × 1,12 m)
+  boteco: { L: 1.98, W: 0.99, k: 1.15 }, // mesinha de boteco, caçapa larga
+  clube: { L: 2.54, W: 1.27, k: 0.9 },   // mesa grande de clube, caçapa justa
+  neon: { L: 2.24, W: 1.12, k: 1 },      // mesma medida da de bar, outra cara
+};
 const JC = [0.788, 0.616]; // direção da quina do canto (38° da tabela)
 const JS = [0.242, 0.970]; // direção da quina do meio (104°)
 const JLC = 0.07, JLS = 0.045;
 
-function buildTable() {
+export function makeTable({ L, W, k = 1 }, key = '') {
+  const HL = L / 2, HW = W / 2;
+  const CM = 0.0884 * k;  // da quina do canto até a ponta da boca, em cada tabela (boca de ~12,5 cm)
+  const SM = 0.0675 * k;  // meia boca da caçapa do meio (13,5 cm)
   const segs = [], pockets = [];
   // tabelas retas entre as caçapas
   for (const sy of [1, -1]) {
@@ -46,7 +54,8 @@ function buildTable() {
     segs.push([SM, sy * HW, HL - CM, sy * HW]);
   }
   for (const sx of [1, -1]) segs.push([sx * HL, -HW + CM, sx * HL, HW - CM]);
-  // caçapas: quinas (segmentos), linha onde a bola cai e ponto de mira
+  // caçapas: quinas (segmentos), linha onde a bola cai, ponto de mira e o buraco (pra desenhar)
+  const rc = (CM - 0.0072) * Math.SQRT1_2 + 0.007, oc = rc * Math.SQRT1_2 - CM / 2 + 0.0295;
   let id = 0;
   for (const sy of [1, -1]) for (const sx of [-1, 1]) {
     const ax = sx * (HL - CM), ay = sy * HW, bx = sx * HL, by = sy * (HW - CM);
@@ -57,22 +66,27 @@ function buildTable() {
     const f = 0.6;
     const d1x = ax + (a2x - ax) * f, d1y = ay + (a2y - ay) * f, d2x = bx + (b2x - bx) * f, d2y = by + (b2y - by) * f;
     pockets.push({ id: id++, kind: 'c', x: sx * HL, y: sy * HW, drop: [d1x, d1y, d2x, d2y], out: [sx, sy],
-      aim: [(ax + bx) / 2 + sx * 0.012, (ay + by) / 2 + sy * 0.012], mouth: [ax, ay, bx, by] });
+      aim: [(ax + bx) / 2 + sx * 0.012, (ay + by) / 2 + sy * 0.012], mouth: [ax, ay, bx, by],
+      jaws: [[a2x, a2y], [b2x, b2y]], hole: [sx * (HL + oc), sy * (HW + oc), rc] });
   }
+  const rs = 0.058 * k;
   for (const sy of [1, -1]) {
     const ax = -SM, bx = SM, y = sy * HW;
-    segs.push([ax, y, ax + JS[0] * JLS, y + sy * JS[1] * JLS], [bx, y, bx - JS[0] * JLS, y + sy * JS[1] * JLS]);
+    const a2 = [ax + JS[0] * JLS, y + sy * JS[1] * JLS], b2 = [bx - JS[0] * JLS, y + sy * JS[1] * JLS];
+    segs.push([ax, y, a2[0], a2[1]], [bx, y, b2[0], b2[1]]);
     pockets.push({ id: id++, kind: 's', x: 0, y: sy * (HW + 0.03), drop: [-SM, y + sy * 0.014, SM, y + sy * 0.014], out: [0, sy * 2],
-      aim: [0, y + sy * 0.01], mouth: [ax, y, bx, y] });
+      aim: [0, y + sy * 0.01], mouth: [ax, y, bx, y], jaws: [a2, b2], hole: [0, sy * (HW + 0.01 + rs), rs] });
   }
-  return { segs, pockets };
+  // segmentos com 1/|e|² já calculado (pra achar o ponto mais perto sem dividir toda hora)
+  const SEGS = segs.map(([ax, ay, bx, by]) => [ax, ay, bx, by, 1 / ((bx - ax) * (bx - ax) + (by - ay) * (by - ay))]);
+  return { key, L, W, HL, HW, k, CM, SM, segs, SEGS, pockets, HEAD_X: -HL / 2, FOOT: [HL / 2, 0] };
 }
-export const TABLE = buildTable();
+const CACHE = {};
+export const getTable = key => CACHE[key] || (CACHE[key] = makeTable(SPECS[key] || SPECS.bar, SPECS[key] ? key : 'bar'));
+// mesa padrão (a de bar) e os nomes de sempre, pra quem não liga pra mesa
+export const TABLE = getTable('bar');
+export const { L, W, HL, HW, HEAD_X, FOOT } = TABLE; // HEAD_X: linha de saída; FOOT: marca do triângulo
 export const POCKETS = TABLE.pockets;
-// segmentos com 1/|e|² já calculado (pra achar o ponto mais perto sem dividir toda hora)
-const SEGS = TABLE.segs.map(([ax, ay, bx, by]) => [ax, ay, bx, by, 1 / ((bx - ax) * (bx - ax) + (by - ay) * (by - ay))]);
-export const HEAD_X = -HL / 2; // linha de saída (a branca da saída fica atrás dela)
-export const FOOT = [HL / 2, 0]; // marca do triângulo
 
 // ---------- bolas ----------
 // estado: n (0 = branca), x, y, vx, vy, wx, wy, wz, on (na mesa), p (caçapa onde caiu)
@@ -217,7 +231,8 @@ function past(b, pk) {
 const NEAR = R + 0.11; // só confere tabela/caçapa quando a bola está perto da borda
 
 // Uma tacada. balls: lista de bolas (é modificada). onEvent(e) recebe cada choque, tabela e caçapa.
-export function createSim(balls, cue, onEvent) {
+export function createSim(balls, cue, onEvent, T = TABLE) {
+  const { HL, HW, SEGS, pockets: POCKETS } = T;
   const cb = balls.find(b => b.n === 0 && b.on);
   if (cb && cue) cueHit(cb, cue);
   const sim = { balls, t: 0, done: false, events: [] };
@@ -324,15 +339,16 @@ export function createSim(balls, cue, onEvent) {
 }
 
 // Tacada inteira de uma vez (o anfitrião e os bots usam isto).
-export function simulate(balls, cue) {
-  const sim = createSim(balls, cue);
+export function simulate(balls, cue, T = TABLE) {
+  const sim = createSim(balls, cue, null, T);
   sim.finish();
   return { balls, events: sim.events, t: sim.t };
 }
 
 // ---------- geometria de mira (linha guia e bots) ----------
 // Raio saindo do centro da branca: primeira bola que ele pega (bola fantasma) ou a tabela.
-export function aimRay(balls, cx, cy, dx, dy, skip = 0) {
+export function aimRay(balls, cx, cy, dx, dy, skip = 0, T = TABLE) {
+  const { HL, HW } = T;
   let best = Infinity, hit = null;
   for (const b of balls) {
     if (b.on === false || b.n === skip) continue;
@@ -352,35 +368,66 @@ export function aimRay(balls, cx, cy, dx, dy, skip = 0) {
 }
 
 // Posição livre pra branca (bola na mão)?
-export function freeSpot(balls, x, y, kitchen = false) {
-  if (x > HL - R || x < -HL + R || y > HW - R || y < -HW + R) return false;
-  if (kitchen && x > HEAD_X) return false;
+export function freeSpot(balls, x, y, kitchen = false, T = TABLE) {
+  if (x > T.HL - R || x < -T.HL + R || y > T.HW - R || y < -T.HW + R) return false;
+  if (kitchen && x > T.HEAD_X) return false;
   return balls.every(b => b.on === false || b.n === 0 || (b.x - x) * (b.x - x) + (b.y - y) * (b.y - y) >= 4 * R * R * 1.0001);
 }
 
 // Triângulo da bola 8: 15 bolas, a 8 no meio, uma lisa e uma listrada nos cantos de trás.
 // rand(n) → inteiro aleatório (o anfitrião sorteia; as posições viajam prontas).
-export function rack(rand) {
+export function rack(rand, T = TABLE) {
   const lisas = [1, 2, 3, 4, 5, 6, 7], listr = [9, 10, 11, 12, 13, 14, 15];
   const take = arr => arr.splice(rand(arr.length), 1)[0];
   const c1 = take(lisas), c2 = take(listr);
-  const rest = [...lisas, ...listr];
-  for (let i = rest.length - 1; i > 0; i--) { const j = rand(i + 1); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  const rest = shuffle([...lisas, ...listr], rand);
   const order = [];
   let k = 0;
   // linhas 1..5 (5 bolas na última); posição 4 (meio da 3ª linha) é a 8; cantos de trás 10 e 14
-  for (let row = 0; row < 5; row++) for (let i = 0; i <= row; i++) {
-    const idx = row * (row + 1) / 2 + i;
+  for (let idx = 0; idx < 15; idx++) {
     if (idx === 4) order.push(8);
     else if (idx === 10) order.push(rand(2) ? c1 : c2);
     else if (idx === 14) order.push(order[10] === c1 ? c2 : c1);
     else order.push(rest[k++]);
   }
-  const gap = 0.00005, dxr = (2 * R + gap) * 0.8660254037844386, balls = [mk(0, HEAD_X, 0)];
-  for (let row = 0; row < 5; row++) for (let i = 0; i <= row; i++) {
-    const idx = row * (row + 1) / 2 + i;
-    const jit = (rand(7) - 3) * 0.000004;
-    balls.push(mk(order[idx], FOOT[0] + row * dxr + jit, (i - row / 2) * (2 * R + gap) + jit));
-  }
+  return place([1, 2, 3, 4, 5], order, rand, T);
+}
+// Bola 9: losango 1-2-3-2-1, a 1 na frente (na marca) e a 9 no meio.
+export function rack9(rand, T = TABLE) {
+  const rest = shuffle([2, 3, 4, 5, 6, 7, 8], rand), order = [];
+  for (let idx = 0, k = 0; idx < 9; idx++) order.push(idx === 0 ? 1 : idx === 4 ? 9 : rest[k++]);
+  return place([1, 2, 3, 2, 1], order, rand, T);
+}
+// Bola da vez: triângulo de 10 (1-2-3-4), a 1 na frente e o resto sorteado.
+export function rack10(rand, T = TABLE) {
+  return place([1, 2, 3, 4], [1, ...shuffle([2, 3, 4, 5, 6, 7, 8, 9, 10], rand)], rand, T);
+}
+function shuffle(a, rand) {
+  for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// monta as fileiras (rows = quantas bolas em cada uma, da frente pra trás) a partir da marca
+function place(rows, order, rand, T) {
+  const gap = 0.00005, dxr = (2 * R + gap) * 0.8660254037844386, balls = [mk(0, T.HEAD_X, 0)];
+  let idx = 0;
+  rows.forEach((n, row) => {
+    for (let i = 0; i < n; i++) {
+      const jit = (rand(7) - 3) * 0.000004;
+      balls.push(mk(order[idx++], T.FOOT[0] + row * dxr + jit, (i - (n - 1) / 2) * (2 * R + gap) + jit));
+    }
+  });
   return balls;
+}
+
+// Põe de volta na mesa uma bola que caiu e precisa voltar: na marca do triângulo ou, se estiver
+// ocupada, o mais perto dela na linha do meio (primeiro pra trás). balls: [{n, x, y}].
+export function respot(balls, n, T = TABLE) {
+  for (let k = 0; k < 60; k++) {
+    for (const sgn of [1, -1]) {
+      const x = T.FOOT[0] + sgn * k * (2 * R + 0.0005);
+      if (x > T.HL - R || x < -T.HL + R) continue;
+      if (balls.every(b => (b.x - x) * (b.x - x) + b.y * b.y >= 4 * R * R * 1.0001)) { balls.push({ n, x, y: 0 }); return; }
+    }
+  }
+  balls.push({ n, x: T.FOOT[0], y: 0.2 });
 }

@@ -1,0 +1,92 @@
+/* Dou-lhe Três! (leilão de lotes misteriosos) */
+.le .ty-stage{background:radial-gradient(ellipse at 50% 30%,#5a1a26,#2a0c14 60%,#12060a)}
+.le-score{font-weight:800}
+.le-panel{position:absolute;left:50%;top:50px;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;width:min(92%,340px)}
+.le-panel[hidden]{display:none}
+.le-price{display:flex;align-items:center;gap:8px;background:#1a0b06e8;border:2px solid #d4a017;border-radius:16px;padding:5px 14px;box-shadow:0 6px 18px #0009;max-width:100%}
+.le-price small{font:800 11px/1.1 Outfit,sans-serif;color:#f3d9a4;text-transform:uppercase;letter-spacing:.04em;max-width:92px}
+.le-price b{font:400 30px/1 'Lilita One',sans-serif;color:#ffd35c;white-space:nowrap;text-shadow:0 2px 0 #000}
+.le-price b.bump{animation:le-bump .35s ease-out}
+@keyframes le-bump{40%{transform:scale(1.18)}}
+.le-price span{font:800 12px/1 Outfit,sans-serif;color:#fff;padding:4px 8px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;text-shadow:0 1px 2px #0008}
+.le-price span[hidden]{display:none}
+.le-call{position:relative;width:100%;height:22px;border-radius:999px;background:#000b;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff22}
+.le-call i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2bb673,#ffd35c);border-radius:999px;transition:width .1s linear}
+.le-call.hot i{background:linear-gradient(90deg,#ffbe0b,#e63946)}
+.le-call.good i{background:#2bb673}
+.le-call.bad i{background:#e63946}
+.le-call span{position:relative;display:block;text-align:center;font:800 12px/22px Outfit,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.le-call.hot span{animation:ty-blink .6s steps(2) infinite}
+.le .ty-ctl{gap:6px;bottom:10px}
+.le-items{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;max-width:100%;pointer-events:none!important}
+.le-it{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;max-width:84px;padding:3px 5px 4px;border-radius:12px;background:#fffaf0;color:#2a1a10;box-shadow:0 3px 10px #0008,inset 0 -3px 0 var(--tc,#868e96);border:2px solid var(--tc,#868e96)}
+.le-it span{font-size:24px;line-height:1.1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.le-it b{font:800 12px/1.1 Outfit,sans-serif;white-space:nowrap}
+.le-it small{font:700 9px/1.1 Outfit,sans-serif;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74px}
+.le-it.q{background:#2a1a10cc;border:2px dashed #f3d9a477;color:#f3d9a4;min-height:52px;box-shadow:0 3px 10px #0006}
+.le-it.q span{font:400 24px/1 'Lilita One',sans-serif}
+.le-it.t-lixo{--tc:#868e96}.le-it.t-meio{--tc:#339af0}.le-it.t-bom{--tc:#9775fa}.le-it.t-raro{--tc:#f59f00;background:#fff4cc}.le-it.t-mico{--tc:#e03131;background:#ffe3e3}
+.le-it.pop{animation:le-pop .45s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes le-pop{from{transform:scale(.3) rotate(-10deg);opacity:0}}
+.le-sum{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 10px;border-radius:12px;background:#1a0b06e8;border:2px solid #d4a017;color:#ffd35c;min-height:52px}
+.le-sum small{font:800 10px/1 Outfit,sans-serif;color:#f3d9a4;text-transform:uppercase}
+.le-sum b{font:400 18px/1.2 'Lilita One',sans-serif}
+.le-me{background:#000a;color:#fff;font:600 12px/1 Outfit,sans-serif;padding:5px 10px;border-radius:999px;pointer-events:none!important}
+.le-me b{color:#ffd35c}
+.le-me[hidden]{display:none}
+.le-bids{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;max-width:100%}
+.le-bids[hidden],.le-bids [hidden]{display:none!important}
+.le-bid,.le-lupa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:64px;padding:6px 10px;border-radius:14px;line-height:1.05;box-shadow:0 4px 14px #0008}
+.le-bid{background:linear-gradient(#ffd35c,#f0a500);color:#2a1a10;border:2px solid #7a4a00}
+.le-bid b{font:400 19px/1 'Lilita One',sans-serif}
+.le-bid small{font:800 11px/1 Outfit,sans-serif;opacity:.8}
+.le-bid:not(.off):active{transform:translateY(2px)}
+.le-bid.off,.le-lupa.off{filter:grayscale(.8) brightness(.7);cursor:default}
+.le-lupa{background:#1d3557;color:#fff;border:2px solid #a8dadc;font-size:20px;min-width:52px}
+.le-lupa small{font:800 11px/1 Outfit,sans-serif}
+.le-lead-me{background:#2bb673;color:#fff;font:800 14px/1 Outfit,sans-serif;padding:12px 16px;border-radius:14px;box-shadow:0 4px 14px #0008}
+.le-pop{position:absolute;z-index:6;transform:translateX(-50%);background:var(--sc,#333);color:#fff;font:800 13px/1 Outfit,sans-serif;padding:5px 9px;border-radius:999px;box-shadow:0 3px 8px #0008;pointer-events:none;animation:le-up 1.3s ease-out forwards;white-space:nowrap}
+@keyframes le-up{from{opacity:0;transform:translate(-50%,6px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}to{opacity:0;transform:translate(-50%,40px)}}
+/* sem 3D */
+.le-flat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4%;padding:120px 16px 170px}
+.le-pod{position:relative;display:flex;flex-direction:column;align-items:center;font-size:56px;line-height:1}
+.le-pod b{margin-top:-6px;font:400 13px/1 'Lilita One',sans-serif;color:#ffd35c;background:#7a0d1c;border:2px solid #d4a017;padding:8px 10px;border-radius:6px}
+.le-pod .gav{position:absolute;right:-26px;top:6px;font-size:34px;transform-origin:20% 80%;transform:rotate(-30deg)}
+.le-pod .gav.tap{animation:le-tap .35s ease-out}
+.le-pod .gav.slam{animation:le-slam .9s ease-out}
+@keyframes le-tap{30%{transform:rotate(25deg)}}
+@keyframes le-slam{20%{transform:rotate(-60deg)}35%{transform:rotate(35deg)}80%{transform:rotate(35deg)}}
+.le-lot2{display:grid;place-items:center;width:min(46vw,220px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#3b2b33,#1b1218 70%);box-shadow:0 0 0 6px #d4a017,0 20px 40px #000a}
+.le-box2{font-size:min(26vw,120px);line-height:1;filter:drop-shadow(0 8px 6px #0008);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.le-box2.in{animation:le-drop .7s cubic-bezier(.3,1.6,.5,1)}
+.le-box2.spin{animation:le-wob 3s ease-in-out infinite}
+.le-box2.open{animation:le-open .6s ease-out forwards}
+@keyframes le-drop{from{transform:translateY(-200px)}}
+@keyframes le-wob{50%{transform:rotate(-6deg) scale(1.04)}}
+@keyframes le-open{50%{transform:scale(1.25) rotate(8deg)}to{transform:scale(.8);opacity:.35}}
+@media (max-width:640px){
+ .le-panel{top:40px}
+ .le-price b{font-size:24px}
+ .le-it{min-width:50px;padding:2px 4px 3px}
+ .le-it span{font-size:20px}
+ .le-it small{display:none}
+ .le-it.q{min-height:40px}
+ .le-sum{min-height:40px}
+ .le-bid,.le-lupa{min-width:0;flex:1;padding:6px 6px}
+ .le-bid b{font-size:16px}
+ .le-bid small{font-size:10px}
+ .le-bids{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.le-box2,.le-pod .gav,.le-it.pop,.le-price b.bump{animation:none!important}}
+/* tile do menu */
+.tile-leilao{background:radial-gradient(ellipse at 30% 30%,#c0392b,#7a0d1c 60%,#3d0610)}
+.le-mini{position:relative;display:block;width:86px;height:66px}
+.le-mini .bx{position:absolute;left:8px;bottom:6px;width:46px;height:34px;border-radius:5px;background:linear-gradient(#a0662e,#6b3f22);box-shadow:inset 0 -4px 0 #4e2c14,0 4px 8px #0006}
+.le-mini .bx::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:400 22px/1 'Lilita One',sans-serif;color:#ffd35c}
+.le-mini .lid{position:absolute;left:6px;bottom:38px;width:50px;height:10px;border-radius:5px 5px 2px 2px;background:#7b4a26;transform-origin:0 100%;animation:le-mini 2.4s ease-in-out infinite}
+.le-mini .gv{position:absolute;right:0;top:0;font-size:28px;line-height:1;font-style:normal;transform-origin:80% 80%;transform:rotate(-10deg);animation:le-mgv 2.4s ease-in-out infinite;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.le-mini .sp{position:absolute;left:24px;bottom:42px;font-size:16px;opacity:0;animation:le-msp 2.4s ease-in-out infinite}
+@keyframes le-mini{40%,70%{transform:rotate(-35deg)}}
+@keyframes le-mgv{8%{transform:rotate(-45deg)}14%{transform:rotate(15deg)}22%{transform:rotate(-10deg)}}
+@keyframes le-msp{40%{opacity:0;transform:translateY(6px)}55%,70%{opacity:1;transform:translateY(-10px)}85%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.le-mini *{animation:none!important}}

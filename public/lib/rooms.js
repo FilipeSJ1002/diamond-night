@@ -27,11 +27,12 @@ import * as sinuca from './sinuca.js';
 import * as barril from './barril.js';
 import * as tubarao from './tubarao.js';
 import * as pescaria from './pescaria.js';
+import * as leilao from './leilao.js';
 import { rid, cleanName, isAuto, seatName, fail, STALE_MS } from './util.js';
 import { THROWABLES, CAST, cleanAv, say as castSay } from './cast.js';
 import { PHRASES, botReply } from './phrases.js';
 
-export const GAMES = { poker, truco, palpite, maumau, ludo, naval, cidade, misterio, magnata, rabisco, stop, duvido, domino, palito, caxeta, xadrez, damas, go, velha, forca, basquete, penaltis, sinuca, barril, tubarao, pescaria };
+export const GAMES = { poker, truco, palpite, maumau, ludo, naval, cidade, misterio, magnata, rabisco, stop, duvido, domino, palito, caxeta, xadrez, damas, go, velha, forca, basquete, penaltis, sinuca, barril, tubarao, pescaria, leilao };
 export const REACTIONS = ['👏', '😂', '😱', '😡', '🤔', '🔥'];
 const MAX_PEOPLE = 16;
 

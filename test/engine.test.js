@@ -24,10 +24,11 @@ import * as SN from '../public/lib/sinuca.js';
 import * as BR from '../public/lib/barril.js';
 import * as TB from '../public/lib/tubarao.js';
 import * as PE from '../public/lib/pescaria.js';
+import * as LE from '../public/lib/leilao.js';
 import assert from 'node:assert/strict';
 
 let fails = 0;
-const check = (name, fn) => { try { fn(); console.log('ok  ', name); } catch (e) { fails++; console.log('FAIL', name, '\n', e); } };
+const check = (name, fn) => { if (process.env.ONLY && !name.includes(process.env.ONLY)) return; try { fn(); console.log('ok  ', name); } catch (e) { fails++; console.log('FAIL', name, '\n', e); } };
 
 check('avaliação de mãos', () => {
   const s = cs => best(cs).s;
@@ -1340,9 +1341,10 @@ check('sinuca: caçapas aceitam bola certa e cospem bola na quina; saída espalh
   assert.equal(JSON.stringify(a), JSON.stringify(b), 'simulação não é determinística');
 });
 // mesa montada na mão pra testar regra
-function snRoom(balls, extra = {}) {
+function snRoom(balls, extra = {}, settings = null) {
   const now = 50_000_000;
   const { room, pid, token } = createRoom({ code: 'SNK', game: 'sinuca', name: 'Ana', offline: true, now });
+  if (settings) handle(room, { op: 'settings', pid, token, settings }, now);
   handle(room, { op: 'addBot', pid, token, seat: 1 }, now);
   handle(room, { op: 'start', pid, token }, now);
   const g = room.g;
@@ -1425,9 +1427,81 @@ check('sinuca: regras da bola 8 (grupo, falta, bola na mão, 8 cantada)', () => 
     assert.ok(b8 && Math.abs(b8.y) < 1e-9, 'a 8 não voltou'); assert.equal(g.phase, 'play');
   }
 });
+check('sinuca: bola 9 e bola da vez (bater na menor, 9 ganha, pontos, falta devolve bola)', () => {
+  // bola 9: bater primeiro em outra que não a menor é falta, bola na mão pro outro
+  {
+    const { g, shoot } = snRoom([[0, 0, 0], [3, 0.4, 0], [1, -0.8, 0.3], [9, -0.5, 0.3]], {}, { modo: '9' });
+    assert.equal(g.mode, '9'); assert.deepEqual(SN.targets(g, 0), [1]);
+    shoot({ dx: 1, dy: 0, v: 2 });
+    assert.equal(g.turnSeat, 1); assert.equal(g.hand, 'a'); assert.match(g.last.foul, /primeiro na 1/);
+  }
+  // matou a menor: continua
+  {
+    const { g, shoot } = snRoom([[0, 0.4, 0.15], [2, 0.8, 0.35], [5, -0.8, -0.3], [9, -0.5, 0.2]], {}, { modo: '9' });
+    shoot({ ...snAim(0.4, 0.15, 0.8, 0.35, 1), v: 2 });
+    assert.equal(g.turnSeat, 0); assert.equal(g.last.foul, ''); assert.ok(!g.balls.some(b => b.n === 2));
+  }
+  // matou a 9 sem falta: ganhou
+  {
+    const { room, g, shoot } = snRoom([[0, 0.4, 0.15], [9, 0.8, 0.35]], {}, { modo: '9' });
+    shoot({ ...snAim(0.4, 0.15, 0.8, 0.35, 1), v: 2 });
+    assert.equal(g.winner, 0); assert.equal(g.result, 'nine'); assert.equal(room.status, 'ended');
+  }
+  // a 9 que cai com falta (bateu nela antes da menor) volta pra mesa
+  {
+    const { g, shoot } = snRoom([[0, 0.4, 0.15], [9, 0.8, 0.35], [4, -0.8, -0.3]], {}, { modo: '9' });
+    shoot({ ...snAim(0.4, 0.15, 0.8, 0.35, 1), v: 2 });
+    assert.equal(g.phase, 'play'); assert.equal(g.turnSeat, 1); assert.ok(g.balls.some(b => b.n === 9 && b.y === 0), 'a 9 não voltou');
+  }
+  // bola da vez: matar dá os pontos do número e continua
+  {
+    const { g, shoot } = snRoom([[0, 0.4, 0.15], [3, 0.8, 0.35], [7, -0.8, -0.3], [10, -0.5, 0.2]], {}, { modo: 'vez', mesa: 'bar' });
+    shoot({ ...snAim(0.4, 0.15, 0.8, 0.35, 1), v: 2 });
+    assert.deepEqual(g.pts, [3, 0]); assert.equal(g.turnSeat, 0);
+  }
+  // falta: o outro ganha a bola da vez (mínimo 4) e a bola que caiu volta
+  {
+    const { g, shoot } = snRoom([[0, 0.4, 0.15], [6, 0.8, 0.35], [2, -0.8, -0.3], [10, -0.5, 0.2]], {}, { modo: 'vez' });
+    shoot({ ...snAim(0.4, 0.15, 0.8, 0.35, 1), v: 2 });
+    assert.deepEqual(g.pts, [0, 4]); assert.equal(g.turnSeat, 1); assert.equal(g.hand, 'a');
+    assert.ok(g.balls.some(b => b.n === 6), 'a 6 não voltou');
+  }
+  {
+    const { g, shoot } = snRoom([[0, 0, 0], [9, 0.4, 0], [7, -0.8, 0.3], [10, -0.5, 0.3]], {}, { modo: 'vez' });
+    shoot({ dx: 1, dy: 0, v: 2 });
+    assert.deepEqual(g.pts, [0, 7]);
+  }
+  // última bola: ganha quem tem mais pontos; e quem não pode mais ser alcançado ganha antes
+  {
+    const { room, g, shoot } = snRoom([[0, 0.4, 0.15], [10, 0.8, 0.35]], { pts: [20, 25] }, { modo: 'vez' });
+    shoot({ ...snAim(0.4, 0.15, 0.8, 0.35, 1), v: 2 });
+    assert.equal(room.status, 'ended'); assert.equal(g.winner, 0); assert.deepEqual(g.pts, [30, 25]);
+  }
+  {
+    const { room, g, shoot } = snRoom([[0, 0.4, 0.15], [3, 0.8, 0.35], [4, -0.8, -0.3]], { pts: [10, 25] }, { modo: 'vez' });
+    shoot({ ...snAim(0.4, 0.15, 0.8, 0.35, 1), v: 2 });
+    assert.equal(room.status, 'ended'); assert.equal(g.winner, 1); assert.equal(g.result, 'points');
+  }
+  // mesas: cada uma com a sua medida, as racks cabem e a física continua determinística
+  for (const key of Object.keys(BL.SPECS)) {
+    const T = BL.getTable(key);
+    for (const fn of [BL.rack, BL.rack9, BL.rack10]) {
+      const bs = fn(() => 1, T);
+      for (const b of bs) assert.ok(Math.abs(b.x) < T.HL - BL.R && Math.abs(b.y) < T.HW - BL.R, `${key}: bola fora`);
+      const a = BL.simulate(fn(() => 2, T), { dx: 1, dy: 0.003, v: 9 }, T), b = BL.simulate(fn(() => 2, T), { dx: 1, dy: 0.003, v: 9 }, T);
+      assert.equal(JSON.stringify(a), JSON.stringify(b), `${key}: não é determinística`);
+    }
+    // o buraco fica pra fora da área de jogo
+    for (const pk of T.pockets) { const [hx, hy, hr] = pk.hole; assert.ok(hr > 0.04 && (Math.abs(hx) > T.HL || Math.abs(hy) > T.HW), `${key}: buraco dentro da mesa`); }
+  }
+  assert.ok(BL.getTable('clube').HL > BL.getTable('bar').HL && BL.getTable('boteco').CM > BL.getTable('bar').CM);
+  // configuração estranha cai no padrão
+  assert.deepEqual(SN.normSettings({ modo: 'x', mesa: 'y', lv: 'z' }), { lv: 'm', modo: '8', mesa: 'bar' });
+});
 const sinucaStep = (room, v, send) => {
-  const g = v.g, R = room.g, me = v.me.seat;
-  for (const b of g.balls) assert.ok(Math.abs(b.x) < BL.HL + 0.03 && Math.abs(b.y) < BL.HW + 0.03, 'bola fora da mesa');
+  const g = v.g, R = room.g, me = v.me.seat, T = BL.getTable(R.tab);
+  for (const b of g.balls) assert.ok(Math.abs(b.x) < T.HL + 0.03 && Math.abs(b.y) < T.HW + 0.03, 'bola fora da mesa');
+  if (R.mode === 'vez') assert.equal(R.pts[0] + R.pts[1] + SN.pointsLeft(R.balls) >= 55, true, 'ponto sumiu');
   if (g.phase === 'roll') assert.ok(g.shot && g.shot.start.length >= g.balls.length - 1);
   if (g.can.shoot && Math.random() < 0.85) {
     if (Math.random() < 0.2) send({ t: 'aim', dx: Math.random() - 0.5, dy: 0.3, p: 0.4 });
@@ -1443,6 +1517,20 @@ check('sinuca: partidas inteiras contra bot e entre 2 pessoas online (com quem s
     assert.equal(room.status, 'ended', `partida não terminou: ${room.g.msg}`);
     assert.ok([0, 1].includes(room.g.winner));
     assert.ok(['eight', 'eight-foul'].includes(room.g.result), room.g.result);
+  }
+  // os outros modos, em todas as mesas
+  const more = [];
+  for (const [modo, mesa, lv] of [['9', 'bar', 'm'], ['9', 'clube', 'd'], ['9', 'boteco', 'f'], ['vez', 'neon', 'm'], ['vez', 'boteco', 'd'], ['vez', 'clube', 'f'], ['8', 'clube', 'm'], ['8', 'boteco', 'm']]) {
+    more.push([modo, simGeneric('sinuca', { bots: 1, settings: { lv, modo, mesa }, onStep: sinucaStep })]);
+  }
+  more.push(['9', simGeneric('sinuca', { humans: 2, bots: 0, offline: false, timer: 20, settings: { modo: '9', mesa: 'boteco' }, onStep: sinucaStep })]);
+  more.push(['vez', simGeneric('sinuca', { humans: 2, bots: 0, offline: false, timer: 20, settings: { modo: 'vez' }, onStep: sinucaStep })]);
+  for (const [modo, room] of more) {
+    assert.equal(room.status, 'ended', `partida (${modo}) não terminou: ${room.g.msg}`);
+    assert.equal(room.g.mode, modo);
+    const ok = { 8: ['eight', 'eight-foul'], 9: ['nine'], vez: ['points'] }[modo];
+    assert.ok(ok.includes(room.g.result), `${modo}: ${room.g.result}`);
+    if (modo === 'vez') { const [a, b] = room.g.pts, w = room.g.winner; assert.ok(room.g.pts[w] >= room.g.pts[1 - w], `pontos ${a} × ${b}, ganhou ${w}`); }
   }
   // revanche: a saída troca de lado
   const r = games[0], first = r.g.breaker;
@@ -1657,6 +1745,176 @@ check('pescaria: ninguém pescou é empate; desempate por dourados', () => {
   // mesmo placar: quem tem mais dourado fica na frente
   g.pts = [3, 3]; g.gold = [0, 1]; g.casts = [3, 1];
   assert.deepEqual([...Array(2).keys()].sort((a, c) => g.pts[c] - g.pts[a] || g.gold[c] - g.gold[a]), [1, 0]);
+});
+
+// ---------- Dou-lhe Três! (leilão) ----------
+const leilaoStep = (room, v, send) => {
+  const g = v.g, me = v.me.seat, R = room.g;
+  // o que cada um vê: só a fresta e o que espiou (até abrir)
+  if (R.cur && (R.phase === 'show' || R.phase === 'bid')) {
+    const kn = new Set([R.cur.pub, ...(me >= 0 ? R.cur.known[me] : [])]);
+    assert.equal(g.items.filter(Boolean).length, kn.size, 'vazou coisa escondida');
+  }
+  assert.ok(R.price === 0 || R.price >= R.base);
+  if (me < 0) return;
+  if (g.can.lupa && Math.random() < 0.02) send({ t: 'lupa' });
+  if (g.can.bid && Math.random() < 0.08) {
+    const from = g.leader < 0 ? g.base : g.price, d = [10, 50, 100, 200, 30][Math.random() * 5 | 0];
+    const to = g.leader < 0 ? g.base + (d === 10 ? 0 : d) : from + d;
+    if (to <= g.cash[me]) send({ t: 'bid', to });
+  }
+};
+const checkLeilaoEnd = room => {
+  const g = room.g, n = room.seats.length;
+  assert.equal(room.status, 'ended', `leilão não terminou: ${g.msg}`);
+  assert.equal(g.phase, 'over');
+  assert.equal(g.history.length, g.lots);
+  assert.deepEqual([...g.ranking].sort(), [...Array(n).keys()]);
+  for (let k = 1; k < n; k++) assert.ok(g.cash[g.ranking[k - 1]] >= g.cash[g.ranking[k]], 'ranking fora de ordem');
+  if (!g.draw) assert.equal(g.winner, g.ranking[0]);
+  // dinheiro conservado: cada lote vendido muda o caixa de quem arrematou em (valor - preço)
+  const delta = g.history.reduce((t, h) => t + (h.by >= 0 ? h.value - h.price : 0), 0);
+  assert.equal(g.cash.reduce((a, b) => a + b, 0), n * LE.START_CASH + delta, 'dinheiro sumiu ou apareceu');
+  assert.equal(g.profit.reduce((a, b) => a + b, 0), delta);
+  for (let s = 0; s < n; s++) assert.equal(g.won[s], g.history.filter(h => h.by === s).length);
+  assert.ok(g.lupas.every(x => x >= 0 && x <= LE.LUPAS));
+};
+
+check('leilão: partidas com bots (3 níveis, 6/8/10 lotes), com pessoas online e com quem fica parado', () => {
+  for (const [lv, lots] of [['f', 6], ['m', 8], ['d', 10]]) {
+    const r = simGeneric('leilao', { bots: 3, settings: { lv, lots }, onStep: leilaoStep });
+    checkLeilaoEnd(r);
+    assert.ok(r.g.history.filter(h => h.by >= 0).length >= lots / 2, `quase nada foi vendido (${lv})`);
+    // só os bots dando lance: eles compram a maior parte dos lotes
+    const q = simGeneric('leilao', { bots: 3, settings: { lv, lots }, onStep: () => {} });
+    checkLeilaoEnd(q);
+    assert.ok(q.g.history.filter(h => h.by > 0).length >= lots * 0.7, `bots ${lv} quase não compraram`);
+  }
+  checkLeilaoEnd(simGeneric('leilao', { humans: 3, bots: 3, offline: false, settings: { size: 6 }, onStep: leilaoStep }));
+  // duas pessoas e ninguém dá lance: tudo encalha e dá empate
+  const r = simGeneric('leilao', { humans: 2, bots: 0, offline: false, settings: { size: 2, lots: 6 }, onStep: () => {} });
+  checkLeilaoEnd(r);
+  assert.ok(r.g.history.every(h => h.by < 0)); assert.equal(r.g.draw, true);
+});
+
+check('leilão: lances, martelo, lupa, segredo de cada um, abertura e conta', () => {
+  let now = 95_000_000;
+  const { room, pid, token } = createRoom({ code: 'LEIL', game: 'leilao', name: 'Ana', offline: false, now });
+  const b = handle(room, { op: 'join', name: 'Bia' }, now).res;
+  const c = handle(room, { op: 'join', name: 'Caio' }, now).res;
+  handle(room, { op: 'settings', pid, token, settings: { size: 3, lots: 6 } }, now);
+  handle(room, { op: 'start', pid, token }, now);
+  const g = room.g, ppl = [{ pid, token }, b, c];
+  const act = (s, a) => handle(room, { op: 'act', ...ppl[s], a }, now);
+  const view = s => viewFor(room, ppl[s].pid, now).g;
+  const sync = () => { for (const p of ppl) handle(room, { op: 'sync', pid: p.pid, token: p.token, touch: true }, now); };
+  const go = ms => { now += ms; sync(); tick(room, now); };
+  assert.equal(g.phase, 'show'); assert.equal(g.lot, 0);
+  assert.deepEqual(g.cash, [1000, 1000, 1000]);
+  const cur = g.cur, n = cur.items.length;
+  assert.ok(n >= LE.BOXES[cur.box].n[0] && n <= LE.BOXES[cur.box].n[1]);
+  // cada um vê a fresta e mais uma coisa só dele
+  for (let s = 0; s < 3; s++) {
+    const v = view(s);
+    const kn = new Set([cur.pub, ...cur.known[s]]);
+    assert.equal(cur.known[s].length, 1); assert.notEqual(cur.known[s][0], cur.pub);
+    v.items.forEach((it, i) => assert.equal(!!it, kn.has(i)));
+    assert.equal(v.items[cur.pub].how, 'pub'); assert.equal(v.items[cur.known[s][0]].how, 'me');
+  }
+  assert.equal(view(0).box.n, n, 'todo mundo sabe quantas coisas tem');
+  // quem só assiste vê só a fresta
+  const spec = handle(room, { op: 'join', name: 'Zé' }, now).res;
+  assert.equal(viewFor(room, spec.pid, now).g.items.filter(Boolean).length, 1);
+  assert.throws(() => act(0, { t: 'bid', to: g.base }), /abrir/);
+  // lupa: mais uma coisa, só pra quem espiou; uma por lote
+  act(1, { t: 'lupa' });
+  assert.equal(cur.known[1].length, 2); assert.equal(g.lupas[1], LE.LUPAS - 1);
+  assert.deepEqual(view(0).peekers, [1]);
+  assert.equal(view(1).items.filter(Boolean).length, new Set([cur.pub, ...cur.known[1]]).size);
+  assert.equal(view(0).items.filter(Boolean).length, new Set([cur.pub, ...cur.known[0]]).size, 'a lupa da Bia vazou pra Ana');
+  assert.throws(() => act(1, { t: 'lupa' }), /já espiou/);
+  go(LE.SHOW);
+  assert.equal(g.phase, 'bid');
+  const base = g.base;
+  assert.ok(base >= 20 && base % 10 === 0);
+  assert.throws(() => act(0, { t: 'bid', to: base - 10 }), /mínimo/);
+  assert.throws(() => act(0, { t: 'bid', to: base + 5 }), /10 em 10/);
+  assert.throws(() => act(0, { t: 'bid', to: base + LE.MAX_JUMP + 10 }), /grande/);
+  act(0, { t: 'bid', to: base });
+  assert.equal(g.price, base); assert.equal(g.leader, 0);
+  assert.throws(() => act(0, { t: 'bid', to: base + 10 }), /já é seu/);
+  assert.throws(() => act(1, { t: 'bid', to: base }), /cobriu/);
+  assert.throws(() => act(1, { t: 'bid', to: 1010 }), /grande|dinheiro/);
+  // dou-lhe uma, dou-lhe duas… e um lance novo reinicia o martelo
+  go(LE.STAGES[0]); assert.equal(g.stage, 1);
+  go(LE.STAGES[1] - LE.STAGES[0]); assert.equal(g.stage, 2);
+  act(2, { t: 'bid', to: base + 100 });
+  assert.equal(g.stage, 0); assert.equal(g.leader, 2);
+  assert.equal(view(1).can.bid, true); assert.equal(view(2).can.bid, false);
+  go(LE.STAGES[2] - 10); assert.equal(g.phase, 'bid');
+  go(10);
+  // vendido: paga na hora, o valor só entra depois de abrir
+  assert.equal(g.phase, 'open'); assert.equal(g.sold.by, 2); assert.equal(g.sold.price, base + 100);
+  assert.equal(g.cash[2], 1000 - base - 100);
+  const value = cur.items.reduce((t, it) => t + it.v, 0);
+  assert.equal(view(0).items.filter(Boolean).length, n, 'abriu e não mostrou tudo');
+  assert.throws(() => act(0, { t: 'bid', to: base + 200 }), /vendido/);
+  assert.throws(() => act(0, { t: 'lupa' }), /espiar/);
+  go(g.settleAt - now - 1); assert.equal(g.cash[2], 1000 - base - 100);
+  go(1);
+  assert.equal(g.cash[2], 1000 - base - 100 + value); assert.equal(g.won[2], 1); assert.equal(g.profit[2], value - base - 100);
+  assert.ok(g.fx.some(e => e.k === 'result' && e.s === 2 && e.diff === value - base - 100));
+  go(g.revealEnd - now);
+  assert.equal(g.lot, 1); assert.equal(g.phase, 'show');
+  assert.equal(g.history[0].by, 2); assert.equal(g.history[0].value, value);
+  // lupa vale de novo no lote novo, mas acaba depois de 2 no jogo
+  act(1, { t: 'lupa' });
+  assert.equal(g.lupas[1], 0);
+  go(LE.SHOW);
+  assert.throws(() => act(1, { t: 'lupa' }), /lupas|já espiou/);
+  // ninguém dá lance: encalha e ninguém paga nada
+  const cash = [...g.cash];
+  go(LE.OPEN_WAIT);
+  assert.equal(g.phase, 'open'); assert.equal(g.sold, null);
+  go(g.revealEnd - now);
+  assert.deepEqual(g.cash, cash); assert.equal(g.history[1].by, -1);
+  // não dá pra dar lance maior que o caixa
+  go(LE.SHOW);
+  const keep = g.cash[0];
+  g.cash[0] = g.base + 20;
+  assert.throws(() => act(0, { t: 'bid', to: g.base + 30 }), /dinheiro/);
+  assert.equal(view(0).can.bid, true);
+  g.cash[0] = g.base - 10;
+  assert.equal(view(0).can.bid, false, 'sem dinheiro nem pro lance mínimo');
+  g.cash[0] = keep;
+  act(0, { t: 'bid', to: g.base + 20 });
+  // até o fim: tudo encalha, quem tem mais dinheiro ganha
+  while (room.status === 'playing') go(500);
+  checkLeilaoEnd(room);
+  assert.throws(() => act(1, { t: 'bid', to: 100 }));
+});
+
+check('leilão: empate no dinheiro e configurações', () => {
+  assert.deepEqual(LE.normSettings({}), { size: 4, lots: 8, lv: 'm' });
+  assert.deepEqual(LE.normSettings({ size: 9, lots: 7, lv: 'x' }), { size: 6, lots: 8, lv: 'm' });
+  assert.deepEqual(LE.normSettings({ size: '2', lots: '10', lv: 'd' }), { size: 2, lots: 10, lv: 'd' });
+  for (const k of Object.keys(LE.BOXES)) {
+    assert.ok(LE.itemMean(k) > 50, k);
+    for (let r = 0; r < 30; r++) {
+      const room = { seats: [{ bot: true, ch: 'ze', name: 'Z' }, { bot: true, ch: 'bia', name: 'B' }], players: {}, settings: { lots: 6 } };
+      LE.start(room, 1000);
+      const it = room.g.cur.items;
+      assert.equal(new Set(it.map(x => x.name)).size, it.length, 'coisa repetida no lote');
+      assert.ok(it.every(x => Number.isFinite(x.v) && x.icon && LE.TIERS[x.tier]));
+    }
+  }
+  let now = 96_000_000;
+  const { room, pid, token } = createRoom({ code: 'LEIE', game: 'leilao', name: 'Ana', offline: false, now });
+  const b = handle(room, { op: 'join', name: 'Bia' }, now).res;
+  handle(room, { op: 'settings', pid, token, settings: { size: 2, lots: 6 } }, now);
+  handle(room, { op: 'start', pid, token }, now);
+  while (room.status === 'playing') { now += 700; for (const p of [{ pid, token }, b]) handle(room, { op: 'sync', pid: p.pid, token: p.token, touch: true }, now); tick(room, now); }
+  assert.equal(room.g.draw, true); assert.equal(room.g.winner, null);
 });
 
 if (fails) { console.log(`\n${fails} falha(s)`); process.exit(1); }

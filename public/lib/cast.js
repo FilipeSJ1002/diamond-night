@@ -149,6 +149,12 @@ const L = {
   brave: { _: ['Mais um.', 'Vou de novo.', 'Coragem!'] },
   fish: { _: ['Peguei!', 'Esse é meu.', 'Fisgou!'], ademar: ['No meu tempo era maior.'] },
   gold: { _: ['Dourado!', 'Esse vale ouro.'], bia: ['Brilhou!'] },
+  // leilão
+  bid: { _: ['Dou mais!', 'Cubro.', 'É meu!', 'Mais dez!', 'Tô dentro.'], neide: ['A vó cobre!'], ze: ['Sei o que tem aí dentro…'], lima: ['Ainda está barato.'], bia: ['Bora!'] },
+  sold: { _: ['Arrematei!', 'Levei!', 'É meu!'], ademar: ['Negócio fechado.'], neide: ['Ai, comprei!'] },
+  treasure: { _: ['Tirei a sorte grande!', 'Olha isso!', 'Valeu cada centavo!'], ze: ['Eu sabia.'], lima: ['Exatamente como previsto.'], neide: ['A vó tá rica!'] },
+  junk: { _: ['Só tralha…', 'Paguei caro nisso?', 'Me enganaram!'], ze: ['Foi estratégia.'], ademar: ['No meu tempo isso valia.'], neide: ['Ai, meu dinheiro!'] },
+  pass: { _: ['Pode levar.', 'Tá caro.', 'Não vale isso.', 'Passo.'], lima: ['Acima do meu limite.'], ademar: ['Muito caro, meu filho.'] },
 };
 
 // Não repete a última fala do mesmo tipo de cada personagem.

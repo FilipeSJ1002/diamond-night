@@ -27,7 +27,7 @@ const STYLES = {
     scale: [69, 72, 74, 76, 79, 81],
   },
 };
-const STYLE_OF = { poker: 'bossa', truco: 'bossa', palpite: 'bossa', maumau: 'bossa', duvido: 'bossa', caxeta: 'bossa', domino: 'bossa', magnata: 'forro', ludo: 'forro', naval: 'forro', rabisco: 'forro', stop: 'forro', cidade: 'noite', misterio: 'noite', palito: 'calado', xadrez: 'noite', damas: 'bossa', go: 'noite', velha: 'forro', forca: 'bossa', basquete: 'forro', penaltis: 'forro', sinuca: 'bossa', barril: 'forro', tubarao: 'forro', pescaria: 'forro' }; // o Palito Fúria tem trilha própria
+const STYLE_OF = { poker: 'bossa', truco: 'bossa', palpite: 'bossa', maumau: 'bossa', duvido: 'bossa', caxeta: 'bossa', domino: 'bossa', magnata: 'forro', ludo: 'forro', naval: 'forro', rabisco: 'forro', stop: 'forro', cidade: 'noite', misterio: 'noite', palito: 'calado', xadrez: 'noite', damas: 'bossa', go: 'noite', velha: 'forro', forca: 'bossa', basquete: 'forro', penaltis: 'forro', sinuca: 'bossa', barril: 'forro', tubarao: 'forro', pescaria: 'forro', leilao: 'bossa' }; // o Palito Fúria tem trilha própria
 
 let AC = null, out = null, noise = null, timer = null, step = 0, nextT = 0, style = 'bossa', lastMel = 64;
 function ctx() {
