@@ -15,6 +15,9 @@ export const GRAV = 9.8, RIM_Y = 3.05, RIM_R = 0.26, TUBE = 0.02, BALL_R = 0.12,
 export const BOARD = { w: 1.8, y0: 2.85, y1: 3.9 };
 export const VMIN = 5.2, VMAX = 11.6, ASSIST = 0.4, THETA = 1.12; // ~64°: entra de cima, como arremesso de verdade
 export const OT = 20; // prorrogação, segundos
+export const GRACE = 1500; // arremesso que saiu antes da buzina mas chegou atrasado pela rede ainda vale
+export const GAP = 300;    // tempo mínimo entre dois arremessos (o aparelho já segura mais; aqui é só contra spam,
+                           // com folga pro atraso da rede juntar dois arremessos)
 const STEP = 240, MAXT = 3.5;
 
 // Lugares de arremesso: a cada cesta você vai pro próximo, cada vez mais longe e mais de lado.
@@ -106,7 +109,7 @@ export function start(room, now) {
   const prevWins = room.g && room.g.series ? room.g.series : [0, 0];
   room.g = {
     now, seed, spots: spots(seed), phase: 'count', startAt: now + 3600, endAt: now + 3600 + room.settings.dur * 1000, ot: 0,
-    pl: room.seats.map(() => ({ makes: 0, shots: 0, k: 0, readyAt: 0, log: [], next: 0, streak: 0, best: 0 })),
+    pl: room.seats.map(() => ({ makes: 0, shots: 0, k: 0, readyAt: 0, lastAt: 0, log: [], next: 0, streak: 0, best: 0 })),
     result: null, winner: null, ranking: null, draw: false, msg: 'Prepare-se…', fx: [], fxId: 0, nextAt: now + 3600, sid: 0, series: prevWins,
   };
   room.seats.forEach((s, i) => { if (s && s.bot) room.g.pl[i].next = room.g.startAt + 900 + rnd(900); });
@@ -125,7 +128,7 @@ function shoot(room, seat, v, now) {
   } else { p.streak = 0; if (Math.random() < 0.12) talk(room, seat, 'lose', 'sad', Math.round(r.t * 1000) + 300, 1); }
   p.log.push(shot);
   if (p.log.length > 90) p.log.splice(0, p.log.length - 90);
-  p.readyAt = now + 650;
+  p.readyAt = now + 650; p.lastAt = now;
   return shot;
 }
 
@@ -134,10 +137,11 @@ export function act(room, seat, a, now) {
   if (!g || seat < 0) fail('Você não está jogando');
   g.now = now;
   if (a.t !== 'shot') fail('Jogada inválida');
+  if (g.phase === 'count' && now >= g.startAt) tick(room, now);
   if (g.phase === 'count' || now < g.startAt) fail('Espera o apito');
-  if (g.phase !== 'play' || now > g.endAt + 400) fail('Acabou o tempo');
+  if ((g.phase !== 'play' && g.phase !== 'settle') || now > g.endAt + GRACE) fail('Acabou o tempo');
   const p = pOf(g, seat);
-  if (now < p.readyAt - 150) fail('Calma, a bola ainda não voltou');
+  if (now < (p.lastAt || 0) + GAP) fail('Calma, a bola ainda não voltou');
   if (+a.k !== p.k) fail('Bola fora do lugar');
   const v = Array.isArray(a.v) ? a.v.map(Number) : [];
   if (v.length !== 3 || !v.every(Number.isFinite)) fail('Arremesso inválido');

@@ -234,9 +234,9 @@ $('quickCancel').onclick = () => { const had = quick?.room; quickStop(); if (had
 $('quickBot').onclick = () => { const g = quick?.game || selected; const had = quick?.room; quickStop(); if (had && session === had) teardown(); if (!session) createOffline(g); };
 
 async function send(op, data) {
-  if (!session) return;
-  try { await session.send(op, data); }
-  catch (e) { toast(e.message || 'Algo deu errado', 'err'); }
+  if (!session) return false;
+  try { await session.send(op, data); return true; }
+  catch (e) { toast(e.message || 'Algo deu errado', 'err'); return false; }
 }
 const ctx = { act: a => send('act', { a }), send };
 const voice = createVoice({ getSession: () => session, send });

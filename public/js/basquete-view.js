@@ -289,12 +289,14 @@ export function mount(root, ctx) {
   const q = id => root.querySelector('#' + id);
   const stage = q('bqStage');
   let V = null, G = null, me = -1, opp = 1, S = null, dead = false, seed = null, SP = [], myK = 0;
-  let lastFx = null, readyAt = 0, shotsTaken = 0, seen = new Set();
+  let lastFx = null, readyAt = 0, shotsTaken = 0, seen = new Set(), pending = 0, settledAt = 0, shotNo = 0;
+  const dropped = new Set(); // arremessos que o anfitrião não aceitou (a animação da cesta é cancelada)
   const timers = new Set(), expr = {};
   const later = (f, ms) => { const t = setTimeout(() => { timers.delete(t); f(); }, Math.max(0, ms)); timers.add(t); };
   const st = {
     drag: null,
-    ready: () => !!G && (G.phase === 'play' || G.phase === 'count') && me >= 0 && performance.now() >= readyAt,
+    // só depois do apito e antes da buzina (no relógio do anfitrião)
+    ready: () => !!G && G.phase === 'play' && me >= 0 && performance.now() >= readyAt && clock.now() >= G.startAt && clock.now() < G.endAt,
     fire: () => !!G && me >= 0 && G.pl[me].streak >= 3,
   };
 
@@ -341,8 +343,12 @@ export function mount(root, ctx) {
   const spotNow = () => SP[Math.min(myK, SP.length - 1)];
   function fire(power, yaw) {
     if (!G || me < 0) return;
-    const sp = spotNow(), v = shotFrom(sp, power, yaw), r = simulate(sp, v), k = myK;
-    ctx.act({ t: 'shot', v, k });
+    const sp = spotNow(), v = shotFrom(sp, power, yaw), r = simulate(sp, v), k = myK, id = ++shotNo;
+    pending++;
+    Promise.resolve(ctx.act({ t: 'shot', v, k })).then(ok => {
+      pending--; settledAt = performance.now();
+      if (ok === false) { dropped.add(id); resync(); }
+    });
     shotsTaken++; q('bqTip').classList.add('gone');
     sfx('whoosh');
     S?.launch(r.path, sp);
@@ -351,10 +357,17 @@ export function mount(root, ctx) {
     readyAt = t0 + 750;
     if (r.make) {
       myK++;
-      later(() => { S?.swish(); sfx(r.swish ? 'ding' : 'pop'); big(r.swish ? 'CHUÁ!' : 'CESTA!', r.swish ? 'gold' : ''); }, r.t * 1000);
+      later(() => { if (dropped.has(id)) return; S?.swish(); sfx(r.swish ? 'ding' : 'pop'); big(r.swish ? 'CHUÁ!' : 'CESTA!', r.swish ? 'gold' : ''); }, r.t * 1000);
       readyAt = t0 + r.t * 1000 + 500 + 700;
-      later(() => { const n = spotNow(); S?.goSpot(n); paintSpot(); }, r.t * 1000 + 450);
+      later(() => { if (dropped.has(id)) return; const n = spotNow(); S?.goSpot(n); paintSpot(); }, r.t * 1000 + 450);
     } else if (r.hits.some(h => h.k === 'rim')) later(() => sfx('ooh'), r.t * 1000 - 200);
+  }
+  // o anfitrião é quem manda: volta pro lugar dele e libera a bola logo
+  function resync() {
+    if (!G || me < 0) return;
+    const hk = G.pl[me].k;
+    if (hk !== myK) { myK = hk; S?.goSpot(spotNow()); paintSpot(); }
+    readyAt = Math.min(readyAt, performance.now() + 400);
   }
   // gesto de arrastar
   let down = null;
@@ -499,7 +512,8 @@ export function mount(root, ctx) {
       S?.goSpot(SP[Math.min(myK, SP.length - 1)], true); paintSpot();
     }
     if (me >= 0 && G.pl[me].k > myK) { myK = G.pl[me].k; S?.goSpot(spotNow()); paintSpot(); }
-    if (me >= 0 && G.pl[me].k < myK && performance.now() > readyAt + 1500) { myK = G.pl[me].k; S?.goSpot(spotNow()); paintSpot(); } // o anfitrião manda
+    // sem arremesso a caminho e o placar do anfitrião diferente do meu: o dele vale
+    if (me >= 0 && !pending && G.pl[me].k !== myK && performance.now() > settledAt + 1200 && performance.now() > readyAt) resync();
     q('bqTip').classList.toggle('gone', shotsTaken > 1 || me < 0 || G.phase === 'over');
     runFx(G.fx);
     oppShots();

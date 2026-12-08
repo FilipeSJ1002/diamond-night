@@ -1128,20 +1128,28 @@ check('basquete: anfitrião valida o arremesso; empate vai pra prorrogação e d
   const g = room.g, sp = g.spots[0], good = BQ.shotFrom(sp, BQ.idealPower(sp), BQ.perfect(sp).yaw);
   const shot = (who, a) => handle(room, { op: 'act', ...(who ? { pid: b.pid, token: b.token } : { pid, token }), a }, now);
   assert.throws(() => shot(0, { t: 'shot', k: 0, v: good }), /apito/);
-  now = g.startAt; tick(room, now);
-  assert.equal(g.phase, 'play');
+  now = g.startAt;
   assert.throws(() => shot(0, { t: 'shot', k: 3, v: good }), /lugar/);
+  assert.equal(g.phase, 'play', 'o apito vale mesmo antes do relógio da sala andar');
   assert.throws(() => shot(0, { t: 'shot', k: 0, v: [0, 30, -5] }), /inválido/);
   assert.throws(() => shot(0, { t: 'shot', k: 0, v: [0, 5, 2] }), /inválido/);
   assert.throws(() => shot(0, { t: 'shot', k: 0, v: ['x', 5, -5] }), /inválido/);
   shot(0, { t: 'shot', k: 0, v: good });
   assert.equal(g.pl[0].makes, 1); assert.equal(g.pl[0].k, 1);
   assert.throws(() => shot(0, { t: 'shot', k: 1, v: good }), /Calma/);
+  // dois arremessos que a rede juntou (menos de 650 ms de diferença) valem os dois
+  now += BQ.GAP; shot(0, { t: 'shot', k: 1, v: BQ.shotFrom(g.spots[1], BQ.idealPower(g.spots[1]), BQ.perfect(g.spots[1]).yaw) });
+  assert.equal(g.pl[0].shots, 2);
+  g.pl[0].makes = 1; g.pl[0].k = 1; g.pl[0].log.splice(1); g.pl[0].shots = 1; // volta pro placar de antes
   // a Bia empata e ninguém mais acerta
   shot(1, { t: 'shot', k: 0, v: good });
   assert.equal(g.pl[1].makes, 1);
   now = g.endAt; tick(room, now);
   assert.equal(g.phase, 'settle');
+  // saiu antes da buzina e chegou atrasado: ainda conta (aqui, um arremesso pra fora)
+  now = g.endAt + 600; shot(0, { t: 'shot', k: 1, v: [0, 3, -3] });
+  assert.equal(g.pl[0].makes, 1);
+  now = g.endAt + BQ.GRACE + 1;
   assert.throws(() => shot(0, { t: 'shot', k: 1, v: good }), /tempo/);
   now = g.nextAt; tick(room, now);
   assert.equal(g.ot, 1); assert.equal(g.phase, 'play'); assert.equal(room.status, 'playing');
