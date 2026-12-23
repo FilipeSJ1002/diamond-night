@@ -1,5 +1,5 @@
 /* Editor de personagem (diálogo) e botões extras do seletor de personagem no menu. */
-.avatars .make{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:20px;line-height:1;color:var(--brass);border:2px dashed var(--line2);background:#0f261c}
+.avatars .make{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:20px;line-height:1;color:var(--brass);border:2px dashed var(--line2);background:#17143a}
 .avatars .make small{font-size:9px;font-weight:800;letter-spacing:.02em;margin-top:2px}
 .avatars .custom{position:relative}
 .seat-acts{gap:8px;flex-wrap:wrap}
@@ -22,7 +22,7 @@
 .le-sw{width:32px;height:32px;border-radius:50%;border:3px solid #0006;background:var(--c);cursor:pointer;padding:0;transition:transform .12s}
 .le-sw.on{border-color:#fff;transform:scale(1.15);box-shadow:0 0 0 2px var(--brass)}
 .le-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
-.le-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;border:2px solid var(--line);background:#0f261c;color:var(--ink);font:600 12px Outfit,sans-serif;cursor:pointer;text-align:center;line-height:1.1}
+.le-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;border:2px solid var(--line);background:#17143a;color:var(--ink);font:600 12px Outfit,sans-serif;cursor:pointer;text-align:center;line-height:1.1}
 .le-chip .mini{width:52px;height:52px;border-radius:50%;overflow:hidden;background:#8ecae6;display:block}
 .le-chip .mini svg{display:block;width:100%;height:100%}
 .le-chip.on{border-color:var(--brass);background:#2a3a1a;color:var(--brass-hi)}

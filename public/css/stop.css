@@ -14,7 +14,7 @@
 .st-bar{height:6px;border-radius:6px;background:#0005;overflow:hidden}
 .st-bar i{display:block;height:100%;background:linear-gradient(90deg,#4cc9f0,#4361ee);transition:width .25s linear}
 .st-players{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
-.st-p{position:relative;display:flex;align-items:center;gap:8px;flex:none;padding:5px 12px 5px 5px;border-radius:999px;background:#0f261c;border:1px solid var(--line)}
+.st-p{position:relative;display:flex;align-items:center;gap:8px;flex:none;padding:5px 12px 5px 5px;border-radius:999px;background:#17143a;border:1px solid var(--line)}
 .st-p.me{border-color:var(--brass)}
 .st-p.stopper{background:#5a1f24;border-color:#ff5d6c}
 .st-p .toon{width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid #0b1d15;background:#8ecae6;padding:0;cursor:pointer;flex:none}

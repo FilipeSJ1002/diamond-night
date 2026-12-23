@@ -48,7 +48,7 @@ body[data-cam="3d"] .say,body[data-cam="3d"] .tr .bub{transform:translateX(-50%)
 .pk .plate .toon svg{display:block;width:100%;height:100%}
 .pk .me .plate .toon{cursor:default}
 .pk .plate .toon:hover{transform:scale(1.08)}
-.lobby .seat .av.toonav{background:#2a4a3a;overflow:hidden;padding:0;border:2px solid var(--toon-ink)}
+.lobby .seat .av.toonav{background:radial-gradient(circle at 50% 35%,#2e2866,#15123a);overflow:hidden;padding:0;border:2px solid var(--toon-ink)}
 .lobby .seat .av.toonav svg{width:100%;height:100%;display:block}
 
 /* ---------- mesas de desenho ---------- */
@@ -188,12 +188,12 @@ body[data-cam="3d"] .say,body[data-cam="3d"] .tr .bub{transform:translateX(-50%)
 .tile-maumau{background:radial-gradient(circle at 30% 30%,#ffe14d,#f5c400 60%,#c99a00)}
 .tile-maumau .tile-text b,.tile-maumau .tile-text span{color:#2a1a10}
 .avatars{display:flex;gap:8px;flex-wrap:wrap}
-.avatars button{width:54px;height:54px;border-radius:50%;padding:0;overflow:hidden;border:3px solid transparent;background:#1d3b2a;cursor:pointer;transition:transform .15s}
+.avatars button{width:54px;height:54px;border-radius:50%;padding:0;overflow:hidden;border:3px solid transparent;background:#15123a;cursor:pointer;transition:transform .15s}
 .avatars button svg{display:block;width:100%;height:100%}
 .avatars button[aria-checked="true"]{border-color:var(--brass);transform:scale(1.12);box-shadow:0 0 0 3px #e9c46a44}
 .avatars button:hover{transform:scale(1.08)}
 .start .field + .field{margin-top:14px}
-.lobby .seat .av.toonav b{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(#5fb98d,#2f7d58);color:#06120d}
+.lobby .seat .av.toonav b{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(#9be7ff,#2b8fd0);color:#08071c}
 @media (max-width:600px){.game-tile{padding:12px}.tile-text b{font-size:21px}.avatars button{width:46px;height:46px}}
 
 /* ---------- marca: Diamond Night ---------- */
@@ -365,7 +365,7 @@ body[data-cam="3d"] .say,body[data-cam="3d"] .tr .bub{transform:translateX(-50%)
 .games-col{display:flex;flex-direction:column;min-height:0}
 .cats{position:relative;flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px}
 .cats::-webkit-scrollbar{display:none}
-.cats button{flex:none;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:#0b1c15;color:var(--mute);font-weight:700;font-size:14px;white-space:nowrap;transition:background .15s,color .15s}
+.cats button{flex:none;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:#100e2a;color:var(--mute);font-weight:700;font-size:14px;white-space:nowrap;transition:background .15s,color .15s}
 .cats button:hover{color:var(--ink)}
 .cats button[aria-current="true"]{background:#ffd60a;border-color:#ffd60a;color:#2a1a10}
 .games{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:8px 10px 30px 6px;margin:0 -10px 0 -6px;scrollbar-width:thin;scrollbar-color:#e9c46a66 transparent;-webkit-mask-image:linear-gradient(#0000,#000 12px,#000 calc(100% - 28px),#0000);mask-image:linear-gradient(#0000,#000 12px,#000 calc(100% - 28px),#0000)}

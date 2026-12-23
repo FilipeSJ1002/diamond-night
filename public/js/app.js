@@ -1,4 +1,5 @@
 // Diamond Night — menu, lobby e navegação entre telas.
+import './move.js'; // tem que vir primeiro: traz os dados do endereço antigo
 import { createRoom, handle, REACTIONS, GAMES } from '../lib/rooms.js';
 import { newCode, normCode } from '../lib/util.js';
 import { HostSession, GuestSession, store } from './net.js';

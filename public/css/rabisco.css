@@ -49,7 +49,7 @@
 .rb-sz.on,.rb-tool.on{border-color:var(--brass);background:#2a3a1a}
 .rb-side{display:flex;flex-direction:column;gap:10px;min-width:0}
 .rb-players{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
-.rb-players li{position:relative;display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:14px;background:#0f261c;border:1px solid var(--line);transition:background .3s}
+.rb-players li{position:relative;display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:14px;background:#17143a;border:1px solid var(--line);transition:background .3s}
 .rb-players li.me{border-color:var(--brass)}
 .rb-players li.got{background:#164a2c}
 .rb-players li.drawing{background:#3a3214}

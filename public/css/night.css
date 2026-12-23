@@ -1,0 +1,49 @@
+/* Diamond Night — acabamento de gala por cima de todo o resto (carregada por último).
+   Vidro azul-noite, filete dourado, botões com reflexo e um toque de brilho de diamante. */
+
+/* ---------- painéis e diálogos: vidro escuro com filete dourado ---------- */
+.panel{position:relative;background:linear-gradient(180deg,#1d1948ee,#0f0d2af2 60%);border:1px solid #f0cd7240;box-shadow:inset 0 1px 0 #ffffff1a,0 24px 60px #02010ccc,0 0 0 1px #00000040;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.panel::before{content:"";position:absolute;inset:-1px -1px auto;height:2px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,#0000,#f0cd72 30%,#fff3c4 50%,#f0cd72 70%,#0000);opacity:.7;pointer-events:none}
+.dialog{background:linear-gradient(180deg,#1d1948fa,#0c0b24fa);border-color:#f0cd7299;box-shadow:0 30px 80px #000d,inset 0 1px 0 #ffffff1f}
+.dialog::backdrop{background:#04030ecc;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.toast{background:#141236f2;border-color:#f0cd7266;box-shadow:0 12px 34px #000c,inset 0 1px 0 #ffffff14}
+
+/* ---------- campos ---------- */
+.field input,.code-input{background:#0a0920;border-color:#f0cd7244;box-shadow:inset 0 2px 6px #0008;transition:border-color .15s,box-shadow .15s}
+.field input:focus,.code-input:focus{outline:none;border-color:var(--gem);box-shadow:inset 0 2px 6px #0008,0 0 0 3px #7fdcf733}
+.field input::placeholder,.code-input::placeholder{color:#6e6a94}
+
+/* ---------- botões ---------- */
+.btn{letter-spacing:.01em}
+.btn.gold{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff2bf 0%,#f6d77e 35%,#dcae47 70%,#f3d27a 100%);color:#2a1a04;box-shadow:inset 0 1px 0 #fffbe8,inset 0 -2px 0 #a8791f,0 8px 24px #f0cd7230}
+.btn.gold::after{content:"";position:absolute;inset:0 auto 0 -60%;width:40%;background:linear-gradient(100deg,#0000,#ffffffa0,#0000);transform:skewX(-18deg);animation:sheen 4.5s ease-in-out infinite;pointer-events:none}
+.btn.felt{background:linear-gradient(180deg,#3aa9e8,#1f6fb8 60%,#1b5a9a);color:#fff;box-shadow:inset 0 1px 0 #ffffff55,inset 0 -2px 0 #123f6e,0 8px 22px #2b8fd033}
+.btn.felt:hover:not(:disabled){background:linear-gradient(180deg,#4db6f0,#2479c4 60%,#1d63a8)}
+.btn.line{border-color:#f0cd7266;background:#ffffff06}
+.btn.line:hover:not(:disabled){background:#f0cd7214;border-color:#f0cd72aa}
+@keyframes sheen{0%,62%{left:-60%}88%,100%{left:130%}}
+
+/* ---------- menu: categorias e cartões de jogo ---------- */
+.cats button{background:#120f30;border-color:#f0cd7238;color:var(--mute);transition:background .15s,color .15s,box-shadow .15s}
+.cats button[aria-current="true"]{background:linear-gradient(180deg,#fff0b8,#e6b955);border-color:#f6d77e;color:#2a1a04;box-shadow:0 4px 16px #f0cd7240}
+.games .cat{color:#f6d77e;text-shadow:0 2px 0 #0009,0 0 18px #f0cd7233}
+.game-tile{border-color:#ffffff1f;box-shadow:inset 0 1px 0 #ffffff26,inset 0 0 30px #0006,0 10px 28px #02010c99;transition:transform .15s,box-shadow .2s}
+.game-tile::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(125deg,#ffffff1c,#0000 38%);pointer-events:none}
+.game-tile:hover:not(:disabled){transform:translateY(-3px);box-shadow:inset 0 1px 0 #ffffff33,inset 0 0 30px #0005,0 16px 36px #02010ccc,0 0 0 1px #f0cd7255}
+.game-tile[aria-pressed="true"]{box-shadow:inset 0 0 30px #0007,0 0 0 2px #f6d77e,0 0 0 5px #f0cd7226,0 12px 36px #f0cd7233}
+
+.picked b{color:#f6d77e}
+.avatars button{background:radial-gradient(circle at 50% 35%,#2e2866,#15123a);box-shadow:inset 0 0 0 1px #ffffff1a}
+.avatars button[aria-checked="true"]{border-color:#f6d77e;box-shadow:0 0 0 3px #f0cd7240,0 0 18px #f0cd7255}
+
+/* ---------- barras de lobby e de jogo ---------- */
+.bar-title{background:linear-gradient(180deg,#fff6d6,#f0cd72 60%,#d4a43c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #0008)}
+.seat{background:#0c0b24cc;border-color:#f0cd7230}
+.seg button{background:#0c0b24}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#fff0b8,#e6b955);color:#2a1a04;border-color:#f6d77e}
+.lobby-foot{background:linear-gradient(180deg,#07061a00,#07061af2 34%)}
+
+/* ---------- rolagem ---------- */
+html{scrollbar-color:#3a3470 #07061a}
+
+@media (prefers-reduced-motion:reduce){.btn.gold::after{animation:none;display:none}}
