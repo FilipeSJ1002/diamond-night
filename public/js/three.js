@@ -19,6 +19,13 @@ export function loadThree() {
   })();
 }
 // O aparelho consegue desenhar 3D?
+// (a resposta fica guardada e o contexto de teste é liberado: navegador só aguenta uns 16 abertos)
+let gl3 = null;
 export function hasWebGL() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch { return false; }
+  if (gl3 !== null) return gl3;
+  try {
+    const c = document.createElement('canvas'), g = c.getContext('webgl') || c.getContext('experimental-webgl');
+    gl3 = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch { gl3 = false; }
+  return gl3;
 }
