@@ -188,5 +188,6 @@ node test/e2e-quick.mjs    # partida rápida: 2 navegadores se acham sozinhos (p
 É um site estático, sem variáveis de ambiente nem banco. O `vercel.json` já diz como construir
 (`npm run build` → `dist/`).
 
-O repositório está ligado ao projeto do Vercel: **cada push na `main` publica sozinho** em
-https://mesa-verde-wine.vercel.app (pushes em outras branches geram uma prévia).
+O repositório (`FilipeSJ1002/diamond-night`) está ligado ao projeto `diamond-night` do Vercel: **cada push na `main` publica sozinho** em
+https://diamond-night.vercel.app (pushes em outras branches geram uma prévia).
+O endereço antigo, https://mesa-verde-wine.vercel.app, continua no ar e abre o mesmo app.
