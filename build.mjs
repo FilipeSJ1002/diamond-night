@@ -22,7 +22,7 @@ await writeFile('dist/index.html', html);
 await copyFile('public/favicon.svg', 'dist/favicon.svg');
 await copyFile('public/manifest.webmanifest', 'dist/manifest.webmanifest');
 // o service worker leva a versão no nome do cache, pra cada deploy limpar o anterior
-await writeFile('dist/sw.js', (await readFile('public/sw.js', 'utf8')).replace("'correpato-v1'", `'correpato-${v}'`));
+await writeFile('dist/sw.js', (await readFile('public/sw.js', 'utf8')).replace("'diamondnight-v1'", `'diamondnight-${v}'`));
 await cp('public/img', 'dist/img', { recursive: true });
 await cp('public/vendor', 'dist/vendor', { recursive: true }); // Three.js (3D) e PeerJS locais
 console.log('dist pronto:', links.length, 'CSS juntos');

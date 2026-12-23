@@ -24,7 +24,7 @@ const CD = 0.05, CH = 0.037, RW = 0.13, RH = 0.05; // borracha (fundo, altura), 
 
 // a cara de cada mesa
 const THEMES = {
-  bar: { cloth: '#156443', cush: 0x0f5034, wood: '#5a2e14', grain: ['#3d1d0a55', '#7a42204d'], body: 0x3a1c0c, bg: 0x0e0b0a, shade: 0x1f5a3a, liner: 0x1a120c, light: 0xfff1d6, bulb: 0xfff3d6, text: 'CORRE, PATO!' },
+  bar: { cloth: '#156443', cush: 0x0f5034, wood: '#5a2e14', grain: ['#3d1d0a55', '#7a42204d'], body: 0x3a1c0c, bg: 0x0e0b0a, shade: 0x1f5a3a, liner: 0x1a120c, light: 0xfff1d6, bulb: 0xfff3d6, text: 'DIAMOND NIGHT' },
   boteco: { cloth: '#8c2330', cush: 0x6d1a25, wood: '#a8743e', grain: ['#6e421e55', '#d0a2664d'], body: 0x7a4f27, bg: 0x150d07, shade: 0xc0392b, liner: 0x2a1a10, light: 0xffe0a0, bulb: 0xffe7b0, text: 'BOTECO DO PATO' },
   clube: { cloth: '#1f4f9c', cush: 0x173e7e, wood: '#241810', grain: ['#0d080555', '#46302049'], body: 0x160e09, bg: 0x090b10, shade: 0x2b3340, liner: 0xc8c8d0, light: 0xf4f6ff, bulb: 0xf8faff, text: 'CLUBE DO PATO' },
   neon: { cloth: '#4a1d7c', cush: 0x3a1563, wood: '#17121e', grain: ['#00000055', '#2e263a4d'], body: 0x0c0912, bg: 0x06040b, shade: 0x1b1030, liner: 0xff3fb4, light: 0xe8dcff, bulb: 0xd8f8ff, neon: [0x2ef2ff, 0xff3fb4], text: 'PATO NEON' },

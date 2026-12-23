@@ -42,7 +42,7 @@ function courtTex(TH) {
     // marca da casa
     g.save(); g.translate(...P(0, 8.6)); g.rotate(Math.PI); g.scale(1, 0.62);
     g.font = `400 ${0.95 * s}px Limelight, serif`; g.textAlign = 'center'; g.fillStyle = '#ffd35c55';
-    g.fillText('CORRE, PATO!', 0, 0); g.restore();
+    g.fillText('DIAMOND NIGHT', 0, 0); g.restore();
   });
 }
 function skyTex(TH) {

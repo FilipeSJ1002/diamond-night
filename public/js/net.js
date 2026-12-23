@@ -6,7 +6,7 @@
 import { handle, tick, nextAt, viewFor } from '../lib/rooms.js';
 import { STALE_MS } from '../lib/util.js';
 
-export const PREFIX = 'correpato-v1-';
+export const PREFIX = 'diamondnight-v1-';
 export const peerId = code => PREFIX + code.toLowerCase();
 
 export function peerOptions() {

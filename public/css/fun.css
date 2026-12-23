@@ -196,22 +196,25 @@ body[data-cam="3d"] .say,body[data-cam="3d"] .tr .bub{transform:translateX(-50%)
 .lobby .seat .av.toonav b{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(#5fb98d,#2f7d58);color:#06120d}
 @media (max-width:600px){.game-tile{padding:12px}.tile-text b{font-size:21px}.avatars button{width:46px;height:46px}}
 
-/* ---------- marca: Corre, Pato! ---------- */
+/* ---------- marca: Diamond Night ---------- */
 .brand{position:relative}
-.brand h1{display:inline-flex;align-items:center;gap:.18em;font:400 clamp(46px,10vw,92px)/1 'Lilita One',Limelight,sans-serif;color:#ffd60a;-webkit-text-stroke:3px #2a1a10;paint-order:stroke fill;text-shadow:0 6px 0 #2a1a10,0 0 46px #ffd60a33;letter-spacing:.01em}
-.brand .logo-duck{width:1.05em;flex:none;display:block;transform-origin:50% 90%;animation:quack 2.6s ease-in-out infinite;-webkit-text-stroke:0}
-.brand .logo-duck svg,.duck-run svg{display:block;width:100%;height:auto;overflow:visible}
-@keyframes quack{0%,70%,100%{rotate:0deg}76%{rotate:-12deg}82%{rotate:8deg}88%{rotate:-4deg}}
-.duck-run{position:absolute;left:-14%;bottom:-10px;width:clamp(38px,5vw,54px);pointer-events:none;animation:duckrun 11s linear infinite 2s}
-.duck-run svg{animation:bob .18s ease-in-out infinite alternate}
-.duck-run .lg,.logo-duck .lg{transform-box:fill-box;transform-origin:50% 0}
-.duck-run .lg{animation:leg .18s linear infinite alternate}
-.duck-run .lg2{animation-delay:-.09s}
-@keyframes duckrun{0%{left:-14%}28%{left:108%}100%{left:108%}}
-@keyframes bob{to{translate:0 -5px;rotate:4deg}}
-@keyframes leg{from{rotate:-35deg}to{rotate:35deg}}
+.brand h1{text-shadow:none;display:inline-flex;align-items:center;gap:.22em;font:400 clamp(42px,9.4vw,88px)/1.15 Limelight,'Lilita One',serif;letter-spacing:.02em}
+.brand .brand-name{background:linear-gradient(180deg,#fffbe8 8%,#ffe27a 40%,#ffc93c 60%,#fff2b8 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #120c02) drop-shadow(0 0 18px #ffd86b66);white-space:nowrap}
+.brand .brand-name i{font-style:normal;background:linear-gradient(180deg,#ffffff 8%,#c4f3ff 40%,#6fd8ff 62%,#f0fdff 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .logo-gem{width:.95em;flex:none;display:block;animation:gemfloat 3.2s ease-in-out infinite;filter:drop-shadow(0 4px 0 #0b0a1f) drop-shadow(0 0 18px #4cc9f088)}
+.brand .logo-gem svg{display:block;width:100%;height:auto;overflow:visible}
+.brand .logo-gem .spark{transform-box:fill-box;transform-origin:50% 50%;animation:twinkle 1.6s ease-in-out infinite}
+@keyframes gemfloat{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -6px;rotate:4deg}}
+@keyframes twinkle{0%,100%{scale:.4;opacity:.3}50%{scale:1.15;opacity:1}}
+.brand .sparkles{position:absolute;inset:-10px 0 auto;height:120px;pointer-events:none}
+.brand .sparkles i{position:absolute;width:10px;height:10px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 2.4s ease-in-out infinite;filter:drop-shadow(0 0 6px #ffe9a8)}
+.brand .sparkles i:nth-child(1){left:6%;top:18%}
+.brand .sparkles i:nth-child(2){left:20%;top:78%;animation-delay:.5s;width:7px;height:7px}
+.brand .sparkles i:nth-child(3){right:8%;top:10%;animation-delay:1s}
+.brand .sparkles i:nth-child(4){right:22%;top:84%;animation-delay:1.5s;width:7px;height:7px}
+.brand .sparkles i:nth-child(5){left:50%;top:-6%;animation-delay:.8s;width:6px;height:6px}
+@media (prefers-reduced-motion:reduce){.brand .logo-gem,.brand .logo-gem .spark,.brand .sparkles i{animation:none}}
 .bar-title{font-family:'Lilita One',Limelight,sans-serif;letter-spacing:.01em}
-@media (prefers-reduced-motion:reduce){.brand .logo-duck,.duck-run,.duck-run svg,.duck-run .lg{animation:none}.duck-run{display:none}}
 .tile-text b,.panel-head h2,.dialog h2,.code-big span,.lobby-foot .btn.big{font-family:'Lilita One',Limelight,sans-serif;letter-spacing:.01em}
 .tile-text b{font-size:26px}
 .tile-ludo{background:radial-gradient(120% 90% at 10% 0%,#2a2470,#0f1530 70%)}
@@ -376,7 +379,7 @@ body[data-cam="3d"] .say,body[data-cam="3d"] .tr .bub{transform:translateX(-50%)
 .start .how{margin:16px 0 0;max-width:none;font-size:13px;line-height:1.45;text-align:left}
 /* telas baixas (notebook pequeno, celular deitado): marca menor */
 @media (max-height:620px){
- .menu .sub,.duck-run{display:none}
+ .menu .sub,.brand .sparkles{display:none}
  .menu .brand h1{font-size:clamp(28px,4vw,40px)}
  .menu .brand .install{margin-top:4px;min-height:36px}
 }

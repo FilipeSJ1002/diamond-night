@@ -1,5 +1,5 @@
 // Palito Fúria — briga de bonecos de palito desenhados a nanquim (jogo que um amigo da turma mandou, adaptado para
-// rodar dentro do Corre, Pato!). Este módulo é o jogo em si: monta canvas, HUD e controles dentro de `root`
+// rodar dentro do Diamond Night). Este módulo é o jogo em si: monta canvas, HUD e controles dentro de `root`
 // e conta para o app quando uma tentativa começa, como está indo e como terminou.
 // opts: { muted(), mode() -> 'play' | 'practice' | null, onBegin(practice), onStart(), onLive(stats), onEnd(stats), onOver() }
 const MARKUP = `<canvas class="pf-c"></canvas>

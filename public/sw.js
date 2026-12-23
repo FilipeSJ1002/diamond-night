@@ -1,7 +1,7 @@
-// Service worker do Corre, Pato!: deixa o app instalável e jogável contra bots sem internet.
+// Service worker do Diamond Night: deixa o app instalável e jogável contra bots sem internet.
 // Código e páginas: rede primeiro (sempre a versão nova), cache só quando estiver offline.
 // Imagens, fontes e a biblioteca de conexão: cache primeiro (não mudam).
-const CACHE = 'correpato-v1';
+const CACHE = 'diamondnight-v1';
 const CORE = ['/', '/manifest.webmanifest', '/img/icon-192.png', '/img/card-back.webp'];
 
 self.addEventListener('install', e => {

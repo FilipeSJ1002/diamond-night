@@ -1,4 +1,4 @@
-// A turma do Corre, Pato!: personagens dos bots, visuais para humanos e bordões.
+// A turma do Diamond Night: personagens dos bots, visuais para humanos e bordões.
 // Dados puros: o anfitrião usa para escolher falas; a tela usa para desenhar as caras.
 
 const pick = a => a[Math.random() * a.length | 0];

@@ -1,4 +1,4 @@
-# Corre, Pato! 🦆
+# Diamond Night 💎
 
 Cartas, tabuleiro e jogos de festa com os amigos. Roda no navegador de qualquer sistema (Windows, Mac, Linux,
 Android, iPhone) e pode ser **instalado como app**. Sem cadastro e sem banco de dados.

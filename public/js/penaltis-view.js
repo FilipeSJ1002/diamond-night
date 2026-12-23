@@ -91,7 +91,7 @@ function adsTex(TH) {
     const grd = g.createLinearGradient(0, 0, W, 0); grd.addColorStop(0, '#0b2a6b'); grd.addColorStop(0.5, '#14408f'); grd.addColorStop(1, '#0b2a6b');
     g.fillStyle = grd; g.fillRect(0, 0, W, H);
     g.font = '900 54px Outfit, system-ui, sans-serif'; g.textBaseline = 'middle';
-    const words = ['CORRE, PATO!', '⚽ PÊNALTIS', 'QUAC QUAC', 'CORRE, PATO!', 'FAZ O GOL!'];
+    const words = ['DIAMOND NIGHT', '⚽ PÊNALTIS', 'QUAC QUAC', 'DIAMOND NIGHT', 'FAZ O GOL!'];
     let x = 30; let k = 0;
     while (x < W) { const w = words[k++ % words.length]; g.fillStyle = k % 2 ? '#ffd60a' : '#ffffff'; g.fillText(w, x, H / 2 + 3); x += g.measureText(w).width + 90; }
   });

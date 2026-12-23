@@ -165,10 +165,10 @@ check('voz: lista de quem está na conversa e personagem trocado no lobby', () =
   const now = 1;
   const { room, pid, token } = createRoom({ code: 'VOZE', game: 'poker', name: 'Ana', now });
   const b = handle(room, { op: 'join', name: 'Beto' }, now).res;
-  handle(room, { op: 'voice', pid, token, on: true, peer: 'correpato-v1-voze' }, now);
+  handle(room, { op: 'voice', pid, token, on: true, peer: 'diamondnight-v1-voze' }, now);
   handle(room, { op: 'voice', pid: b.pid, token: b.token, on: true, peer: 'abc-123', muted: true }, now);
   let v = viewFor(room, pid, now);
-  assert.deepEqual(v.voice.map(x => [x.name, x.peer, x.muted]), [['Ana', 'correpato-v1-voze', false], ['Beto', 'abc-123', true]]);
+  assert.deepEqual(v.voice.map(x => [x.name, x.peer, x.muted]), [['Ana', 'diamondnight-v1-voze', false], ['Beto', 'abc-123', true]]);
   assert.throws(() => handle(room, { op: 'voice', pid, token, on: true, peer: '<img src=x>' }, now));
   // sumiu da sala: sai da lista; reconectou: o registro velho é apagado
   room.players[b.pid].lastSeen = now - 60000;

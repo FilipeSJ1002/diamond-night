@@ -1,4 +1,4 @@
-// Corre, Pato! — menu, lobby e navegação entre telas.
+// Diamond Night — menu, lobby e navegação entre telas.
 import { createRoom, handle, REACTIONS, GAMES } from '../lib/rooms.js';
 import { newCode, normCode } from '../lib/util.js';
 import { HostSession, GuestSession, store } from './net.js';
@@ -302,7 +302,7 @@ function feedToasts(v) {
 
 function notify(myTurn) {
   if (myTurn && !wasMyTurn) {
-    if (document.hidden) document.title = '🔔 Sua vez! · Corre, Pato!';
+    if (document.hidden) document.title = '🔔 Sua vez! · Diamond Night';
     try { navigator.vibrate?.(60); } catch { /* sem vibração */ }
   }
   if (!myTurn) document.title = baseTitle;
@@ -581,8 +581,8 @@ $('copyLink').onclick = async () => {
 };
 $('share').onclick = async () => {
   const url = `${location.origin}/?sala=${view.code}`;
-  const text = `🦆 Corre, Pato! Bora jogar ${SHARE_GAME[view.game]}? Sala ${view.code}`;
-  if (navigator.share) { try { await navigator.share({ title: 'Corre, Pato!', text, url }); } catch { /* cancelado */ } return; }
+  const text = `💎 Diamond Night: bora jogar ${SHARE_GAME[view.game]}? Sala ${view.code}`;
+  if (navigator.share) { try { await navigator.share({ title: 'Diamond Night', text, url }); } catch { /* cancelado */ } return; }
   open(`https://wa.me/?text=${encodeURIComponent(`${text}: ${url}`)}`, '_blank', 'noopener');
 };
 
@@ -726,7 +726,7 @@ const standalone = matchMedia('(display-mode: standalone)').matches || navigator
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('installBtn').hidden = false; });
-addEventListener('appinstalled', () => { installEvt = null; $('installBtn').hidden = true; toast('App instalado! Procure o pato na tela inicial 🦆'); });
+addEventListener('appinstalled', () => { installEvt = null; $('installBtn').hidden = true; toast('App instalado! Procure o diamante na tela inicial 💎'); });
 if (isIOS && !standalone) $('installBtn').hidden = false;
 $('installBtn').addEventListener('click', async () => {
   if (installEvt) { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; $('installBtn').hidden = true; }

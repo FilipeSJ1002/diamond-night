@@ -1,4 +1,4 @@
-/* Corre, Pato! — boteco de carteado: feltro verde, mogno, latão e um pato amarelo. Lilita One + Limelight + Outfit. */
+/* Diamond Night — boteco de carteado: feltro verde, mogno, latão e um pato amarelo. Lilita One + Limelight + Outfit. */
 :root{
  color-scheme:dark;
  --room:#06120d;--room2:#0a1f17;--panel:#0b1c15;--panel2:#0f261c;--line:#e9c46a33;--line2:#e9c46a66;
@@ -148,7 +148,7 @@ h1,h2{margin:0;font-weight:400}
 .pk .rim{position:absolute;inset:7% 5%;border-radius:999px;background:linear-gradient(170deg,#7a332255,#2c0d08aa),url(/img/wood.webp) 0 0/380px,#4a1a12;box-shadow:0 40px 80px #000c,inset 0 2px 0 #b0604466,inset 0 -6px 18px #0008}
 .pk .felt{position:absolute;inset:3.4% 2.4%;border-radius:999px;background:radial-gradient(ellipse at 50% 38%,#2fae7266,transparent 60%),radial-gradient(ellipse at 50% 50%,transparent 55%,#0007),linear-gradient(#11603f8c,#11603f8c),url(/img/felt.webp) 0 0/260px,var(--felt);box-shadow:inset 0 0 50px #000a,inset 0 0 0 2px #e9c46a2a;overflow:hidden}
 .pk .felt::before{content:"";position:absolute;inset:11% 9%;border-radius:999px;border:1.5px solid #e9c46a38}
-.pk .felt::after{content:"Corre, Pato!";position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);font:clamp(14px,2.4vw,26px) Limelight,serif;color:#ffffff14;white-space:nowrap}
+.pk .felt::after{content:"Diamond Night";position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);font:clamp(14px,2.4vw,26px) Limelight,serif;color:#ffffff14;white-space:nowrap}
 .pk .pk-seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .3s;z-index:2}
 .pk .pk-seat.up{flex-direction:column-reverse}
 .pk .fold .hand{opacity:.35;filter:grayscale(.6)}

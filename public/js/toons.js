@@ -1,4 +1,4 @@
-// Caras de desenho animado (SVG) para a turma do Corre, Pato!.
+// Caras de desenho animado (SVG) para a turma do Diamond Night.
 // toon(look, expressão) → string SVG. Expressões: none, laugh, sad, shout, smug, shock, hit, love.
 // Estilo: cabeça grande com contorno escuro, olhos com íris e brilho, sombra suave e cabelo com volume.
 const DK = '#2a1a10';

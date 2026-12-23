@@ -1,13 +1,13 @@
 {
-  "name": "Corre, Pato!",
-  "short_name": "Corre, Pato!",
+  "name": "Diamond Night",
+  "short_name": "Diamond Night",
   "description": "Cartas, tabuleiro e jogos de festa com os amigos: poker, truco, fodinha, mau-mau, Patópolis, Mistério, Ludo, Batalha Naval e Cidade Dorme.",
   "lang": "pt-BR",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#06120d",
+  "background_color": "#0b0a1f",
   "theme_color": "#06120d",
   "categories": ["games", "entertainment"],
   "icons": [
