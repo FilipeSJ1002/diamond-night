@@ -616,7 +616,7 @@ async function editLook() {
   store.set('mv_look', look); store.set('mv_av', avatar);
   renderAvatars();
   if (session) send('look', { av: look });
-  toast('Personagem salvo! 🦆');
+  toast('Personagem salvo! 💎');
 }
 $('avatars').addEventListener('click', e => {
   if (e.target.closest('[data-edit]')) { editLook(); return; }

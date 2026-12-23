@@ -25,6 +25,16 @@
 .le-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;border:2px solid var(--line);background:#17143a;color:var(--ink);font:600 12px Outfit,sans-serif;cursor:pointer;text-align:center;line-height:1.1}
 .le-chip .mini{width:52px;height:52px;border-radius:50%;overflow:hidden;background:#8ecae6;display:block}
 .le-chip .mini svg{display:block;width:100%;height:100%}
-.le-chip.on{border-color:var(--brass);background:#2a3a1a;color:var(--brass-hi)}
+.le-chip.on{border-color:var(--brass);background:#2a2466;color:var(--brass-hi)}
 .le-foot{margin-top:14px}
+/* provador 3D */
+.le-stage{position:sticky;top:-16px;z-index:3;height:min(40vh,320px);margin:4px 0 10px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#2b2670 0%,#15123a 60%,#0b0a22 100%);border:1px solid var(--line);box-shadow:inset 0 -30px 60px #0006}
+.le-stage[hidden]{display:none}
+.le-top[hidden]{display:none}
+.le-stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.le-stage canvas:active{cursor:grabbing}
+.le-stage::after{content:'↔ arraste para girar';position:absolute;top:8px;left:0;right:0;text-align:center;font:600 11px Outfit,sans-serif;color:var(--mute);pointer-events:none;opacity:.8}
+.le-wait{display:flex;height:100%;align-items:center;justify-content:center;margin:0;color:var(--mute);text-align:center;padding:0 20px}
+.le-grid.fit{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));margin-bottom:8px}
+.le-grid.fit .le-chip{flex-direction:row;justify-content:center;padding:9px 6px;font-size:13px}
 @media (max-width:480px){.le-prev{width:120px;height:120px}.le-grid{grid-template-columns:repeat(3,1fr)}.le-sw{width:30px;height:30px}}

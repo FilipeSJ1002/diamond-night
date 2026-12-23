@@ -4,22 +4,10 @@
 // buildDoll(THREE, look) → THREE.Group com os pés em y=0, olhando para +z, com ~4,1 de altura.
 let T = null;
 
-export const FIT = {
-  top: [['tee', 'Camiseta'], ['shirt', 'Camisa'], ['tank', 'Regata'], ['hoodie', 'Moletom']],
-  jacket: [['', 'Sem jaqueta'], ['jacket', 'Jaqueta'], ['blazer', 'Blazer']],
-  bottom: [['pants', 'Calça'], ['shorts', 'Bermuda'], ['skirt', 'Saia']],
-  shoes: [['sneakers', 'Tênis'], ['shoes', 'Sapato'], ['boots', 'Bota']],
-};
-// roupa padrão a partir do personagem 2D (a camiseta herda a cor da roupa do avatar)
-export function fitOf(look = {}) {
-  const f = look.fit || {};
-  return {
-    top: f.top || (look.tie ? 'shirt' : 'tee'), topc: f.topc || look.shirt || '#4361ee',
-    jacket: f.jacket ?? '', jacketc: f.jacketc || '#2b2d42',
-    bottom: f.bottom || 'pants', bottomc: f.bottomc || '#2f3e66',
-    shoes: f.shoes || 'sneakers', shoesc: f.shoesc || '#f8f9fa',
-  };
-}
+import { PARTS, fitOf } from '../lib/cast.js';
+export const FIT = PARTS.fit;
+export { fitOf };
+
 
 const col = h => new T.Color(h || '#888888').convertSRGBToLinear();
 const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: col(c), roughness: 0.55, metalness: 0, ...o });

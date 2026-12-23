@@ -41,7 +41,34 @@ export const PARTS = {
   face: [['stache', 'Bigode'], ['beard', 'Barba'], ['goatee', 'Cavanhaque'], ['freckles', 'Sardas'], ['nose', 'Nariz de palhaço'], ['lipstick', 'Batom'], ['earrings', 'Brincos']],
   outfit: [['tie', 'Gravata', 1], ['scarf', 'Cachecol', 1], ['stripe', 'Listra', 1], ['band', 'Faixa na testa', 1], ['chain', 'Corrente'], ['pearls', 'Colar de pérolas'], ['flower', 'Florido'], ['phones', 'Fone de ouvido']],
 };
+// Roupas do boneco 3D (provador): peça → opções [id, nome]. Cores livres (cloth = paleta sugerida).
+PARTS.fit = {
+  top: [['tee', 'Camiseta'], ['shirt', 'Camisa'], ['tank', 'Regata'], ['hoodie', 'Moletom']],
+  jacket: [['', 'Sem jaqueta'], ['jacket', 'Jaqueta'], ['blazer', 'Blazer']],
+  bottom: [['pants', 'Calça'], ['shorts', 'Bermuda'], ['skirt', 'Saia']],
+  shoes: [['sneakers', 'Tênis'], ['shoes', 'Sapato'], ['boots', 'Bota']],
+};
+PARTS.cloth = ['#f8f9fa', '#111111', '#2b2d42', '#2f3e66', '#3a5a9a', '#6b705c', '#c2b280', '#5c3a21', '#e63946', '#ff9f1c', '#ffd60a', '#38b000', '#2a9d8f', '#4cc9f0', '#4361ee', '#7b2cbf', '#ff5fa2', '#9b59b6'];
 const HEX = /^#[0-9a-f]{6}$/i;
+// roupa padrão a partir do personagem 2D (a camiseta herda a cor da roupa do avatar)
+export function fitOf(look = {}) {
+  const f = look.fit || {};
+  return {
+    top: f.top || (look.tie ? 'shirt' : 'tee'), topc: f.topc || look.shirt || '#4361ee',
+    jacket: f.jacket ?? '', jacketc: f.jacketc || '#2b2d42',
+    bottom: f.bottom || 'pants', bottomc: f.bottomc || '#2f3e66',
+    shoes: f.shoes || 'sneakers', shoesc: f.shoesc || '#f8f9fa',
+  };
+}
+function cleanFit(f) {
+  if (!f || typeof f !== 'object') return null;
+  const out = {};
+  for (const [k, opts] of Object.entries(PARTS.fit)) {
+    if (typeof f[k] === 'string' && opts.some(o => o[0] === f[k])) out[k] = f[k];
+    if (HEX.test(f[k + 'c'])) out[k + 'c'] = f[k + 'c'];
+  }
+  return Object.keys(out).length ? out : null;
+}
 const FLAGS = ['glasses', 'shades', 'monocle', 'patch', 'stache', 'beard', 'goatee', 'freckles', 'nose', 'lipstick', 'earrings', 'chain', 'pearls', 'flower', 'phones'];
 const COLOR_KEYS = ['cap', 'hatc', 'tie', 'scarf', 'stripe', 'band'];
 const HAIR_IDS = [...PARTS.hairs.map(h => h[0]), 'cap'];
@@ -57,6 +84,7 @@ export function cleanLook(o) {
   if (HAT_IDS.includes(o.hat) && o.hat) L.hat = o.hat;
   for (const k of COLOR_KEYS) if (HEX.test(o[k])) L[k] = o[k];
   for (const k of FLAGS) if (o[k]) L[k] = 1;
+  const fit = cleanFit(o.fit); if (fit) L.fit = fit;
   return L;
 }
 // av: id de um visual pronto, ou um personagem montado (objeto).
@@ -68,6 +96,8 @@ export function randomLook() {
   const eye = p(PARTS.eyes)[0]; if (eye && Math.random() < 0.6) L[eye] = 1;
   for (const [k] of PARTS.face) if (Math.random() < 0.18) L[k] = 1;
   for (const [k, , col] of PARTS.outfit) if (Math.random() < 0.16) L[k] = col ? p(PARTS.colors) : 1;
+  L.fit = { top: p(PARTS.fit.top)[0], topc: L.shirt, bottom: p(PARTS.fit.bottom)[0], bottomc: p(PARTS.cloth), shoes: p(PARTS.fit.shoes)[0], shoesc: p(PARTS.cloth) };
+  if (Math.random() < 0.35) { L.fit.jacket = p(PARTS.fit.jacket.slice(1))[0]; L.fit.jacketc = p(PARTS.cloth); }
   return cleanLook(L);
 }
 
