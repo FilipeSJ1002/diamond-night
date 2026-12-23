@@ -439,8 +439,10 @@ export function mount(root, ctx) {
   // ---------- controles ----------
   function send() {
     if (sent || !G || G.phase !== 'aim') return;
-    if (role === 'kick' && aim) { const p = meter ? meterAt(performance.now() - meter) : 0.5; ctx.act({ t: 'kick', x: aim.x, y: aim.y, p: Math.round(p * 1000) / 1000 }); sent = true; meter = 0; sfx('pop'); }
-    else if (role === 'keep' && dive) { ctx.act({ t: 'dive', x: dive.x, y: dive.y }); sent = true; sfx('pop'); }
+    // se o anfitrião não aceitar, libera pra escolher de novo (a não ser que a cobrança já tenha andado)
+    const n = G.n, back = ok => { if (ok === false && G && G.n === n && G.phase === 'aim' && !G.mine) { sent = false; paintControls(); } };
+    if (role === 'kick' && aim) { const p = meter ? meterAt(performance.now() - meter) : 0.5; Promise.resolve(ctx.act({ t: 'kick', x: aim.x, y: aim.y, p: Math.round(p * 1000) / 1000 })).then(back); sent = true; meter = 0; sfx('pop'); }
+    else if (role === 'keep' && dive) { Promise.resolve(ctx.act({ t: 'dive', x: dive.x, y: dive.y })).then(back); sent = true; sfx('pop'); }
     paintControls();
   }
   function setPoint(p) {

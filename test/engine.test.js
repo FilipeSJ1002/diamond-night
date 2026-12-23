@@ -1249,9 +1249,16 @@ check('pênaltis: tempo estourado escolhe no automático e conta falta', () => {
   const g = room.g;
   now = g.nextAt; tick(room, now);
   for (const x of [pid, b.pid]) handle(room, { op: 'sync', pid: x, token: x === pid ? token : b.token, touch: true }, g.deadline - 100);
-  now = g.deadline; tick(room, now);
+  // a escolha que chega um pouquinho depois do prazo (atraso da rede) ainda vale
+  now = g.deadline + 300; tick(room, now);
+  assert.equal(g.phase, 'aim');
+  const kk = (g.first + g.n) % 2, who = kk === 0 ? { pid, token } : { pid: b.pid, token: b.token };
+  handle(room, { op: 'act', ...who, a: { t: 'kick', x: 0.6, y: 0.3, p: 0.6 } }, now);
+  now = g.deadline + PK.LATE; tick(room, now);
   assert.equal(g.phase, 'show'); assert.equal(g.kicks.length, 1);
-  assert.ok(Object.values(room.players).every(p => p.strikes === 1));
+  assert.equal(g.kicks[0].aim.x, 0.6, 'a escolha atrasada foi trocada pela automática');
+  assert.equal(room.players[who.pid].strikes || 0, 0);
+  assert.equal(room.players[kk === 0 ? b.pid : pid].strikes, 1);
 });
 
 check('frases rápidas: só da lista, sem metralhadora, e bot responde às vezes', () => {

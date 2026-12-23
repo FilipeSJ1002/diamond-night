@@ -14,6 +14,7 @@ export const botNames = [['Juju Boleira', 1, 'juju'], ['Seu Ademar', 1, 'ademar'
 export const GW = 3.66, GH = 2.44, SPOT = 11, BALL_R = 0.11;
 export const SWEET = [0.55, 0.85]; // faixa boa do medidor de força
 const AIM_MS = 15000, SHOW_MS = 3900, RUNUP = 650, MAXK = 15;
+export const LATE = 900; // escolha que saiu no último segundo e chegou atrasada pela rede ainda vale
 
 const gauss = () => { let u = 0; for (let k = 0; k < 6; k++) u += rnd(1e6) / 1e6; return (u - 3) / Math.sqrt(0.5); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -191,7 +192,7 @@ export function tick(room, now) {
     const bot = room.seats[s] && room.seats[s].bot;
     if (g.botAt[s] && now >= g.botAt[s]) { autoPick(room, s, bot ? room.settings.lv || 'm' : 'f'); fx(room, { k: 'lock', s }); changed = true; }
     else if (!g.botAt[s] && isAuto(room, s, now)) { g.botAt[s] = now + 900; changed = true; }
-    else if (g.deadline && now >= g.deadline) { strike(room, s); autoPick(room, s, 'f'); fx(room, { k: 'lock', s, late: 1 }); changed = true; }
+    else if (g.deadline && now >= g.deadline + LATE) { strike(room, s); autoPick(room, s, 'f'); fx(room, { k: 'lock', s, late: 1 }); changed = true; }
   }
   if (g.phase === 'aim' && g.pick[0] && g.pick[1]) { resolve(room, now); changed = true; }
   return changed;
@@ -202,7 +203,7 @@ export function nextAt(room) {
   if (g.phase === 'count') return g.nextAt;
   if (g.phase === 'show') return g.showUntil;
   let t = Infinity;
-  for (const s of [0, 1]) if (!g.pick[s]) { if (g.botAt[s]) t = Math.min(t, g.botAt[s]); if (g.deadline) t = Math.min(t, g.deadline); }
+  for (const s of [0, 1]) if (!g.pick[s]) { if (g.botAt[s]) t = Math.min(t, g.botAt[s]); if (g.deadline) t = Math.min(t, g.deadline + LATE); }
   // humano que some vira automático: confere de vez em quando
   if (!room.offline) t = Math.min(t, (g.now || 0) + 2000);
   return t === Infinity ? null : t;
