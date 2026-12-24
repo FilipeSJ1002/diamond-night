@@ -1,10 +1,12 @@
 // Sala de espera 3D: os bonecos de quem está sentado na mesa, lado a lado num palco, cada um com a sua roupa.
-// Quem chega acena; quem manda frase rápida ganha um balão; tocar num boneco faz ele pular e acenar.
-// const st = await openLobby3d(el); st.update(seats, lookOf); st.say(seat, text); st.close();
+// Quem chega acena; frase rápida vira balão e gesto (rir, aplaudir, susto…); tocar num boneco troca de gesto.
+// Na volta de uma partida, quem ganhou dança e o resto aplaude.
+// const st = await openLobby3d(el); st.update(seats, lookOf); st.say(seat, text); st.celebrate(seats); st.close();
 import { loadThree, hasWebGL } from './three.js';
 import { buildDoll, disposeDoll } from './doll3d.js';
+import { animator, moveForPhrase, EMOTES } from './dollmoves.js';
 
-const SPACING = 1.7, WAVE = 2.4, HOP = 0.6;
+const SPACING = 1.7;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export async function openLobby3d(el) {
@@ -80,34 +82,25 @@ export async function openLobby3d(el) {
     const tag = document.createElement('div'); tag.className = 'ls-name';
     const say = document.createElement('div'); say.className = 'ls-say';
     tags.append(tag, say);
-    return { g, ring, tag, say, doll: null, key: '', wave: 0, hop: 0, phase: Math.random() * 6, sayUntil: 0 };
+    return { g, ring, tag, say, doll: null, anim: null, key: '', tap: 0, sayUntil: 0 };
   }
   function dropSlot(s) { if (s.doll) disposeDoll(s.doll); scene.remove(s.g); s.tag.remove(); s.say.remove(); }
 
-  function anim(s, t, dt) {
-    s.wave = Math.max(0, s.wave - dt); s.hop = Math.max(0, s.hop - dt);
+  function anim(s, t) {
     if (s.sayUntil && t > s.sayUntil) { s.sayUntil = 0; s.say.classList.remove('on'); }
-    const d = s.doll; if (!d) return;
-    const P = d.userData.parts, ph = t / 1000 + s.phase;
-    d.position.y = s.hop > 0 ? Math.sin((1 - s.hop / HOP) * Math.PI) * 0.5 : 0;
-    d.rotation.z = Math.sin(ph * 1.3) * 0.02;
-    P.head.rotation.z = Math.sin(ph * 0.9) * 0.06; P.head.rotation.y = Math.sin(ph * 0.6) * 0.15;
-    P.left.rotation.z = -0.05 - Math.sin(ph * 1.3) * 0.03;
-    // acenar: o braço direito sobe, balança e desce
-    const w = s.wave > 0 ? Math.min(1, Math.min(s.wave, WAVE - s.wave) / 0.3) : 0;
-    P.right.rotation.z = w * (2.5 + Math.sin(ph * 14) * 0.35) + 0.05 + Math.sin(ph * 1.3) * 0.03;
+    s.anim?.tick(t / 1000);
   }
   function frame(t) {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
     if (document.hidden || !el.offsetParent) return; // sala escondida: não gasta bateria
-    const dt = Math.min(0.05, (t - last) / 1000); last = t;
-    for (const s of slots.values()) anim(s, t, dt);
+    last = t;
+    for (const s of slots.values()) anim(s, t);
     renderer.render(scene, camera);
   }
   raf = requestAnimationFrame(frame);
 
-  // tocar num boneco: ele pula e acena
+  // tocar num boneco: ele faz o próximo gesto da lista
   const ray = new T.Raycaster(), ptr = new T.Vector2();
   canvas.addEventListener('pointerdown', e => {
     const r = canvas.getBoundingClientRect();
@@ -117,7 +110,7 @@ export async function openLobby3d(el) {
     if (!hit) return;
     for (const s of slots.values()) {
       let o = hit.object; while (o && o !== s.g) o = o.parent;
-      if (o) { s.hop = HOP; s.wave = WAVE; break; }
+      if (o) { s.anim?.play(EMOTES[s.tap++ % EMOTES.length]); break; }
     }
   });
 
@@ -141,9 +134,9 @@ export async function openLobby3d(el) {
         const sameName = s.key.split('|')[0] === st.name;
         s.key = k;
         if (s.doll) { s.g.remove(s.doll); disposeDoll(s.doll); }
-        s.doll = buildDoll(T, look); s.g.add(s.doll);
-        // chegou alguém (pula e acena) ou trocou de roupa (acena)
-        if (!first) { s.wave = WAVE; if (fresh || !sameName) s.hop = HOP; }
+        s.doll = buildDoll(T, look); s.g.add(s.doll); s.anim = animator(s.doll);
+        // chegou alguém (acena) ou trocou de roupa (dá uma voltinha dançando)
+        if (!first) s.anim.play(fresh || !sameName ? 'wave' : 'dance');
       }
       first = false;
       order = now;
@@ -153,7 +146,16 @@ export async function openLobby3d(el) {
       const s = slots.get(seat); if (!s) return;
       s.say.textContent = text;
       s.say.classList.remove('on'); void s.say.offsetWidth; s.say.classList.add('on');
-      s.sayUntil = performance.now() + 3200; s.hop = HOP;
+      s.sayUntil = performance.now() + 3200;
+      s.anim?.play(moveForPhrase(text));
+    },
+    // fim de partida: lugares que ganharam dançam, o resto aplaude (empate: todo mundo comemora)
+    celebrate(winners, draw) {
+      for (const [i, s] of slots) {
+        if (draw) s.anim?.play('cheer', 2);
+        else if (winners.includes(i)) s.anim?.play('dance', 2);
+        else s.anim?.play('clap', 2);
+      }
     },
     close() {
       alive = false; cancelAnimationFrame(raf); ro?.disconnect();

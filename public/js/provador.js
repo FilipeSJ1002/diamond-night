@@ -2,12 +2,16 @@
 // const st = await openStage(el); st.set(look); st.close();
 import { loadThree, hasWebGL } from './three.js';
 import { buildDoll, disposeDoll } from './doll3d.js';
+import { animator, MOVES, EMOTES } from './dollmoves.js';
 
 export async function openStage(el) {
   if (!hasWebGL()) throw new Error('Seu aparelho não mostra 3D.');
   const T = await loadThree();
   const canvas = document.createElement('canvas');
-  el.replaceChildren(canvas);
+  // botões para testar os gestos do boneco
+  const bar = document.createElement('div'); bar.className = 'st-emotes';
+  bar.innerHTML = EMOTES.map(m => `<button type="button" data-move="${m}" title="${MOVES[m].name}" aria-label="${MOVES[m].name}">${MOVES[m].icon}</button>`).join('');
+  el.replaceChildren(canvas, bar);
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.outputEncoding = T.sRGBEncoding;
@@ -24,10 +28,10 @@ export async function openStage(el) {
   const ring = new T.Mesh(new T.TorusGeometry(1.3, 0.035, 10, 64), new T.MeshStandardMaterial({ color: new T.Color('#f0cd72').convertSRGBToLinear(), metalness: 0.8, roughness: 0.3 }));
   ring.rotation.x = Math.PI / 2; scene.add(ring);
   const camera = new T.PerspectiveCamera(28, 1, 0.1, 100);
-  camera.position.set(0, 2.5, 10.2); camera.lookAt(0, 2.05, 0);
+  camera.position.set(0, 2.4, 11.6); camera.lookAt(0, 2.0, 0);
 
   const turn = new T.Group(); scene.add(turn);
-  let doll = null, angle = 0.4, spin = 0.35, drag = null, raf = 0, alive = true, lastT = performance.now(), idleAt = 0;
+  let doll = null, anim = null, angle = 0.4, spin = 0.35, drag = null, raf = 0, alive = true, lastT = performance.now(), idleAt = 0;
 
   function size() {
     const w = el.clientWidth || 200, h = el.clientHeight || 260;
@@ -41,6 +45,7 @@ export async function openStage(el) {
     const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
     if (!drag && t > idleAt) angle += spin * dt;
     turn.rotation.y = angle;
+    anim?.tick(t / 1000);
     renderer.render(scene, camera);
     raf = requestAnimationFrame(frame);
   }
@@ -54,12 +59,19 @@ export async function openStage(el) {
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.style.touchAction = 'none';
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-move]'); if (!b) return;
+    e.stopPropagation();
+    anim?.play(b.dataset.move);
+    // vira o boneco de frente para ver o gesto
+    angle = Math.round(angle / (Math.PI * 2)) * Math.PI * 2; idleAt = performance.now() + MOVES[b.dataset.move].dur * 1000 + 800;
+  });
 
   return {
     set(look) {
       if (!alive) return;
       if (doll) { turn.remove(doll); disposeDoll(doll); }
-      doll = buildDoll(T, look); turn.add(doll);
+      doll = buildDoll(T, look); turn.add(doll); anim = animator(doll);
     },
     close() {
       alive = false; cancelAnimationFrame(raf); ro?.disconnect();

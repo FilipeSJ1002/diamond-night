@@ -537,17 +537,26 @@ function renderLobby(v) {
 
 // ---------- palco 3D da sala de espera ----------
 // Os bonecos de quem está na mesa, com as roupas do provador. Só carrega o 3D se o aparelho aguenta.
-let stage3d = null, stage3dP = null;
+let stage3d = null, stage3dP = null, partied = 0;
+// voltou de uma partida que acabou agora há pouco: festa no palco
+function party(v) {
+  const last = v.night?.games[0];
+  if (!stage3d || !last || last.at <= partied || clock.toLocal(last.at) < Date.now() - 90000) return;
+  partied = last.at;
+  const clean = n => String(n || '').replace(/ 🤖$/, '');
+  const won = v.seats.map((s, i) => (s && last.win.some(w => clean(w) === clean(s.name)) ? i : -1)).filter(i => i >= 0);
+  stage3d.celebrate(won, last.win[0] === 'Empate' && last.win.length === 1);
+}
 function renderStage3d(v) {
   if (!hasWebGL()) return;
   $('stageCard').hidden = false;
-  if (stage3d) { stage3d.update(v.seats, lookOf); return; }
+  if (stage3d) { stage3d.update(v.seats, lookOf); party(v); return; }
   if (stage3dP) return;
   const p = stage3dP = import('./lobby3d.js').then(m => m.openLobby3d($('lobbyStage'))).then(st => {
     if (stage3dP !== p) { st?.close(); return; }
     stage3d = st;
     if (!st) { $('stageCard').hidden = true; return; }
-    if (view?.status === 'lobby') st.update(view.seats, lookOf);
+    if (view?.status === 'lobby') { st.update(view.seats, lookOf); setTimeout(() => view?.status === 'lobby' && party(view), 400); }
   }).catch(() => { $('stageCard').hidden = true; if (stage3dP === p) stage3dP = null; });
 }
 function closeStage3d() {

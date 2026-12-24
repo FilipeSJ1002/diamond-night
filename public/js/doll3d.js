@@ -239,20 +239,24 @@ function limb(group, pts, r, m, capA = true, capB = true) {
 const lerp3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 let TORSO = null, HIPS = null; // perfis do tronco e quadril (montados quando o Three.js já carregou)
 const SH = [0.5, 2.36], EL = [0.64, 1.92], WR = [0.7, 1.5];
-const HIP = 0.2, KNEE = 0.78, ANK = 0.2;
+const WAIST = 1.55, HIP = 0.2, KNEE = 0.78, ANK = 0.2;
 
 function face(L, head) {
-  const add = o => head.add(o);
+  const add = o => (head.add(o), o);
   const black = mat('#15101c', { roughness: 0.12, metalness: 0.1 });
+  const F = { eyes: [], shines: [], brows: [] }; // peças do rosto que as animações mexem
   for (const sx of [-1, 1]) {
-    add(mesh(sph(1, 24), black, [sx * 0.36, 0.02, 0.86], [0, sx * 0.35, 0], [0.13, 0.18, 0.07]));
-    add(mesh(sph(0.045, 10), mat('#ffffff', { roughness: 0.1, emissive: col('#ffffff'), emissiveIntensity: 0.4 }), [sx * 0.36 + 0.04, 0.09, 0.93]));
+    F.eyes.push(add(mesh(sph(1, 24), black, [sx * 0.36, 0.02, 0.86], [0, sx * 0.35, 0], [0.13, 0.18, 0.07])));
+    F.shines.push(add(mesh(sph(0.045, 10), mat('#ffffff', { roughness: 0.1, emissive: col('#ffffff'), emissiveIntensity: 0.4 }), [sx * 0.36 + 0.04, 0.09, 0.93])));
     add(mesh(new T.CircleGeometry(0.13, 24), new T.MeshStandardMaterial({ color: col('#ff6b81'), transparent: true, opacity: 0.38, roughness: 0.9, depthWrite: false }), [sx * 0.55, -0.22, 0.8], [0, sx * 0.6, 0], [1.2, 0.75, 1]));
   }
   const bc = lum(L.hc) > 0.7 ? shade(L.hc, 0.45) : L.hc;
-  for (const sx of [-1, 1]) add(rod([sx * 0.24, 0.3, 0.93], [sx * 0.46, 0.27, 0.86], 0.035, mat(bc, { roughness: 0.7 })));
+  for (const sx of [-1, 1]) F.brows.push(add(rod([sx * 0.24, 0.3, 0.93], [sx * 0.46, 0.27, 0.86], 0.035, mat(bc, { roughness: 0.7 }))));
   const lip = mat(L.lipstick ? '#d0153a' : '#3a1e1e', { roughness: 0.4 });
-  add(mesh(new T.TorusGeometry(0.15, 0.03, 8, 24, Math.PI), lip, [0, -0.3, 0.9], [0.25, 0, Math.PI]));
+  F.mouth = add(mesh(new T.TorusGeometry(0.15, 0.03, 8, 24, Math.PI), lip, [0, -0.3, 0.9], [0.25, 0, Math.PI]));
+  // boca de susto ("O"), escondida até alguma animação pedir
+  F.mouthO = add(mesh(sph(1, 20), mat('#3a1e1e', { roughness: 0.4 }), [0, -0.33, 0.9], [0.2, 0, 0], [0.09, 0.12, 0.05]));
+  F.mouthO.visible = false;
   add(mesh(sph(L.nose ? 0.16 : 0.09, 20), L.nose ? mat('#e63946', { roughness: 0.25 }) : mat(L.skin), [0, -0.12, L.nose ? 0.97 : 0.95]));
   const fh = lum(L.hc) > 0.75 ? '#cfc8bf' : L.hc;
   if (L.stache) for (const sx of [-1, 1]) add(mesh(sph(1, 16), hairMat(fh), [sx * 0.12, -0.2, 0.95], [0, 0, sx * -0.35], [0.14, 0.055, 0.06]));
@@ -262,6 +266,7 @@ function face(L, head) {
   }
   if (L.goatee) add(mesh(sph(0.13, 16), hairMat(fh), [0, -0.5, 0.86], null, [1, 1.2, 0.7]));
   if (L.freckles) for (const [x, y] of [[-0.48, -0.08], [-0.55, -0.14], [-0.44, -0.16], [0.48, -0.08], [0.55, -0.14], [0.44, -0.16]]) add(mesh(sph(0.018, 6), mat('#9c4f2a'), [x, y, Math.sqrt(1 - x * x - y * y) * 0.95 + 0.01]));
+  return F;
 }
 
 function outfit(L, F, g) {
@@ -366,11 +371,23 @@ export function buildDoll(THREE, look = {}) {
   const skinM = mat(L.skin, { roughness: 0.5 });
   head.add(new T.Mesh(headGeo(1), skinM));
   for (const sx of [-1, 1]) head.add(mesh(sph(1, 24), skinM, [sx * 0.97, -0.02, -0.02], null, [0.17, 0.26, 0.14]));
-  face(L, head);
+  const faceParts = face(L, head);
   const skull = new T.Group(); skull.scale.set(...HS); head.add(skull);
   hair(L, skull); hat(L, skull); skullExtras(L, skull);
   accessories(L, 'none', head);
-  root.userData.parts = { head, ...arms, shadow };
+  // tronco e braços num grupo com pivô na cintura, para inclinar e rebolar (pernas ficam paradas)
+  const upper = new T.Group(); upper.position.y = WAIST; root.add(upper);
+  const box = new T.Box3(), c = new T.Vector3();
+  for (const o of [...root.children]) {
+    if (o === shadow || o === upper) continue;
+    let y = o.position.y;
+    if (o.isMesh) { o.updateMatrix(); o.geometry.computeBoundingBox(); box.copy(o.geometry.boundingBox).applyMatrix4(o.matrix); y = box.getCenter(c).y; }
+    if (y > 1.65) { root.remove(o); o.position.y -= WAIST; upper.add(o); }
+  }
+  root.userData.parts = { head, ...arms, upper, shadow, ...faceParts };
+  // posição de descanso de cada peça, para as animações voltarem sempre ao mesmo lugar
+  root.userData.rest = new Map([head, upper, arms.left, arms.right, faceParts.mouth, ...faceParts.eyes, ...faceParts.shines, ...faceParts.brows]
+    .map(o => [o, { p: o.position.clone(), r: o.rotation.clone(), s: o.scale.clone() }]));
   return root;
 }
 // libera a memória de um boneco que saiu de cena
