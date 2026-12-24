@@ -1,4 +1,5 @@
-// Tela dos Pênaltis 3D: estádio à noite, gol com rede, e um pato goleiro (o mascote da casa).
+// Tela dos Pênaltis 3D: estádio à noite, gol com rede, e os bonecos 3D dos jogadores: quem defende no gol
+// (pula no canto escolhido) e quem bate (corre e chuta). Depois do lance cada um comemora ou lamenta.
 // Quem bate vê por trás da bola: toca no gol pra mirar e acerta a força no medidor.
 // Quem defende vê por trás do gol: toca onde vai pular. Ninguém vê a escolha do outro até a bola sair.
 import { esc, clock } from './ui.js';
@@ -7,6 +8,8 @@ import { toon } from './toons.js';
 import { lookOf, voiceOf } from '../lib/cast.js';
 import { createTalk, createThrows } from './fun.js';
 import { loadThree, hasWebGL } from './three.js';
+import { buildDoll, disposeDoll } from './doll3d.js';
+import { animator } from './dollmoves.js';
 import { GW, GH, SPOT, BALL_R, SWEET, flightMs } from '../lib/penaltis.js';
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,8 +42,10 @@ function track(k) {
     return { x: bx + bx * 0.15 * s * 8, y: by + 0.8 * s * 8 * 0.3, z: -s * 8, spin: 0.6, fade: Math.min(1, s / 0.8) };
   };
 }
-// Mergulho do goleiro: pé e ângulo pra luva chegar no ponto escolhido
-const HAND = 2.05;
+// Tamanho dos bonecos no campo (o boneco tem ~4,1 de altura → ~2,3 m, goleiro de desenho animado)
+const DOLL = 0.56;
+// Mergulho do goleiro: pé e ângulo pra luva chegar no ponto escolhido (do pé até a luva com o braço esticado)
+const HAND = 3.32 * DOLL;
 function divePose(d) {
   if (!d) return { fx: 0, fy: 0, th: 0 };
   const hx = d.x * GW, hy = Math.max(0.3, d.y * GH);
@@ -198,26 +203,41 @@ function scene3d(TH, stage, st) {
     backGeo.attributes.position.needsUpdate = true;
   }
 
-  // o pato goleiro
+  // goleiro: o boneco de quem defende, com luvas. duck = pés (posição), body = gira no pulo
   const duck = new TH.Group(); scene.add(duck);
   const body = new TH.Group(); duck.add(body);
-  const jersey = std(0x3a86ff, { roughness: 0.7 });
-  const yellow = std(0xffd23f, { roughness: 0.55 }), orange = std(0xff8c1a, { roughness: 0.5 }), black = std(0x111111, { roughness: 0.3 });
-  const glove = std(0xb5ff3a, { roughness: 0.5 });
-  for (const s of [-1, 1]) { const l = new TH.Mesh(new TH.CylinderGeometry(0.07, 0.07, 0.5, 8), orange); l.position.set(s * 0.17, 0.25, 0); body.add(l); const f = new TH.Mesh(new TH.BoxGeometry(0.2, 0.06, 0.3), orange); f.position.set(s * 0.17, 0.03, 0.08); body.add(f); }
-  const torso = new TH.Mesh(new TH.SphereGeometry(0.46, 20, 16), jersey); torso.scale.set(1, 1.18, 0.82); torso.position.y = 0.95; torso.castShadow = true; body.add(torso);
-  const head = new TH.Mesh(new TH.SphereGeometry(0.29, 20, 16), yellow); head.position.y = 1.62; head.castShadow = true; body.add(head);
-  const beak = new TH.Mesh(new TH.ConeGeometry(0.1, 0.28, 12), orange); beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.57, 0.32); body.add(beak);
-  for (const s of [-1, 1]) { const e = new TH.Mesh(new TH.SphereGeometry(0.045, 10, 8), black); e.position.set(s * 0.11, 1.7, 0.24); body.add(e); }
-  const cap = new TH.Mesh(new TH.SphereGeometry(0.3, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), jersey); cap.position.y = 1.79; cap.scale.set(1, 0.5, 1); body.add(cap);
+  const gloveM = std(0xb5ff3a, { roughness: 0.5 });
   const arms = [];
-  for (const s of [-1, 1]) {
-    const a = new TH.Group(); a.position.set(s * 0.42, 1.22, 0); body.add(a);
-    const arm = new TH.Mesh(new TH.CylinderGeometry(0.065, 0.065, 0.56, 8), jersey); arm.position.y = 0.28; a.add(arm);
-    const gl = new TH.Mesh(new TH.SphereGeometry(0.15, 14, 10), glove); gl.position.y = 0.62; gl.scale.set(1, 1.1, 0.7); gl.castShadow = true; a.add(gl);
-    arms.push({ g: a, s, glove: gl });
+  let keeper = null, keeperKey = '', kAnim = null;
+  // quem bate: fica de lado antes da corrida, fora da frente do gol
+  const kickerG = new TH.Group(); scene.add(kickerG);
+  let kicker = null, kickerKey = '', bAnim = null;
+  const START = { x: -1.45, z: SPOT + 1.0 }, AT_BALL = { x: -0.32, z: SPOT + 0.34 }, PARTY = { x: -2.6, z: SPOT - 6 };
+  const shadowsOn = d => d.traverse(o => { if (o.isMesh && o.geometry.type !== 'CircleGeometry') o.castShadow = true; });
+  function setKeeper(look) {
+    const k = JSON.stringify(look || {}); if (k === keeperKey) return; keeperKey = k;
+    if (keeper) { body.remove(keeper); disposeDoll(keeper); }
+    keeper = buildDoll(TH, look); keeper.scale.setScalar(DOLL); shadowsOn(keeper); body.add(keeper);
+    keeper.userData.parts.shadow.visible = false;
+    kAnim = animator(keeper);
+    arms.length = 0;
+    for (const [s, a] of [[-1, keeper.userData.parts.left], [1, keeper.userData.parts.right]]) {
+      const hand = a.children[a.children.length - 1];
+      const gl = new TH.Mesh(new TH.SphereGeometry(0.2, 14, 10), gloveM); gl.position.copy(hand.position); gl.scale.set(1, 1.15, 0.75); gl.castShadow = true; a.add(gl);
+      arms.push({ g: a, s, glove: gl });
+    }
   }
+  function setKicker(look) {
+    const k = JSON.stringify(look || {}); if (k === kickerKey) return; kickerKey = k;
+    if (kicker) { kickerG.remove(kicker); disposeDoll(kicker); }
+    kicker = buildDoll(TH, look); kicker.scale.setScalar(DOLL); shadowsOn(kicker); kickerG.add(kicker);
+    kicker.userData.parts.shadow.visible = false;
+    bAnim = animator(kicker);
+  }
+  setKeeper({}); setKicker({});
   duck.position.set(0, 0, 0.35);
+  // reação depois do lance: goleiro e batedor (gesto do animador por cima da pose)
+  let react = null;
 
   // bola na marca e mira
   const ballGeo = new TH.SphereGeometry(BALL_R, 28, 18);
@@ -251,7 +271,46 @@ function scene3d(TH, stage, st) {
   const clk = new TH.Clock();
   function setPose(fx, fy, th, armUp) {
     duck.position.set(fx, fy, 0.35); body.rotation.z = th;
-    for (const a of arms) a.g.rotation.z = -a.s * (armUp ? 0.12 : 0.95 - Math.sin(T * 5) * 0.08);
+    if (!keeper) return;
+    kAnim.tick(T);
+    if (react?.keep && !armUp) return; // comemorando/lamentando: o gesto manda no corpo
+    const P = keeper.userData.parts;
+    // braços: abertos esperando, esticados no pulo; pernas abertas
+    for (const a of arms) { a.g.rotation.z = a.s * (armUp ? 2.95 : 0.75 + Math.sin(T * 5) * 0.08); a.g.rotation.x = armUp ? 0 : -0.35; }
+    P.legL.rotation.z = -(armUp ? 0.35 : 0.16); P.legR.rotation.z = armUp ? 0.35 : 0.16;
+    P.upper.rotation.x = armUp ? 0 : 0.12; P.head.rotation.x = armUp ? 0 : -0.1;
+  }
+  // batedor: parado esperando, corre até a bola e chuta (t em segundos; t=0 é o chute)
+  function kickerPose(t) {
+    if (!kicker) return;
+    const P = kicker.userData.parts;
+    bAnim.tick(T);
+    let x = START.x, z = START.z, yaw = Math.PI + 0.42, run = 0, swing = 0;
+    if (t != null && t > -0.66) {
+      const u = clamp((t + 0.65) / 0.55, 0, 1);
+      x = START.x + (AT_BALL.x - START.x) * u; z = START.z + (AT_BALL.z - START.z) * u;
+      yaw = Math.PI + 0.42 * (1 - u) + 0.12 * u; run = u < 1 ? 1 : 0;
+      // chute: perna direita vai pra trás e solta pra frente na hora do toque
+      swing = t < -0.1 ? clamp((t + 0.2) / 0.1, 0, 1) * 0.9 : t < 0.12 ? 0.9 - (t + 0.1) / 0.22 * 2.2 : Math.max(-1.3, -1.3 + (t - 0.12) * 2);
+      if (t > 1.2) swing = 0;
+      // depois do chute: corre uns metros pra frente (sai da frente da câmera) e vira pra comemorar de frente
+      if (t > 0.3) {
+        const v = clamp((t - 0.3) / 1.1, 0, 1), e = ease(v);
+        x = AT_BALL.x + (PARTY.x - AT_BALL.x) * e; z = AT_BALL.z + (PARTY.z - AT_BALL.z) * e;
+        run = v < 1 ? 1 : 0; swing = 0;
+        const turn = clamp((t - 1.3) / 0.4, 0, 1);
+        yaw = Math.PI + 0.25 + (0.3 - Math.PI - 0.25) * turn;
+      }
+    }
+    kickerG.position.set(x, 0, z); kickerG.rotation.y = yaw;
+    if (react?.kick) return;
+    const step = Math.sin(T * 16) * 0.6 * run;
+    P.legL.rotation.x = run ? step : 0;
+    P.legR.rotation.x = run ? -step : swing;
+    P.left.rotation.x = run ? -step * 0.8 : swing * 0.4; P.right.rotation.x = run ? step * 0.8 : 0;
+    P.left.rotation.z = -0.25 - Math.abs(swing) * 0.3; P.right.rotation.z = 0.2;
+    P.upper.rotation.x = run ? 0.12 : -swing * 0.08;
+    kicker.position.y = run ? Math.abs(Math.sin(T * 16)) * 0.08 : 0;
   }
   function frame() {
     raf = requestAnimationFrame(frame);
@@ -268,9 +327,12 @@ function scene3d(TH, stage, st) {
       const t = (now - play.t0) / 1000, k = play.k, Tf = play.T;
       dolly = t < 0 ? clamp(1 + t / 0.65, 0, 1) : Math.max(0, 1 - t * 1.5);
       // goleiro: espera, pula no tempo certo, cai no chão
-      const d0 = Tf * 0.22;
+      const d0 = Tf * 0.22, up = t - Tf - 1.25; // up > 0: goleiro que não tomou gol já se levantou
       if (t < d0 || !play.pose) setPose(Math.sin(T * 3) * 0.15, 0, 0, false);
-      else {
+      else if (up > 0 && k.res !== 'goal') {
+        const P = play.pose, g = clamp(up / 0.35, 0, 1), th = (Math.sign(P.th) * Math.PI / 2) * (Math.abs(P.th) > 0.3 ? 1 - g : 0);
+        setPose(P.fx, 0, th, g < 1);
+      } else {
         const u = clamp((t - d0) / (Tf - d0), 0, 1), e = ease(u), P = play.pose;
         let fy = P.fy * e + Math.sin(u * Math.PI) * 0.25 * Math.abs(Math.sin(P.th));
         let th = P.th * e;
@@ -288,12 +350,20 @@ function scene3d(TH, stage, st) {
         if (q.net != null) bulge(k.ball.x, k.ball.y, q.net);
         if (!play.hit && t >= Tf) { play.hit = 1; if (k.res !== 'out') shake = k.res === 'goal' ? 0.6 : 1; }
       } else ball.position.set(0, BALL_R, SPOT);
+      // depois do lance: quem bate comemora ou lamenta; o goleiro que não tomou gol levanta e comemora
+      if (!react && t > Math.max(Tf + 0.35, 1.75)) {
+        react = { kick: true, keep: false };
+        bAnim?.play(k.res === 'goal' ? 'cheer' : k.res === 'save' ? 'sad' : 'shock', 2);
+      }
+      if (react && !react.keep && k.res !== 'goal' && t > Tf + 1.6) { react.keep = true; kAnim?.play('cheer', 2); }
+      kickerPose(t);
     } else {
       dolly = 0;
       ball.position.set(0, BALL_R, SPOT); ball.material.opacity = 1;
       const target = st.diveLean();
       lean += ((target ? clamp(-target.x * 0.35, -0.35, 0.35) : 0) - lean) * Math.min(1, dt * 5);
       setPose(RM ? 0 : Math.sin(T * 2.4) * 0.18, RM ? 0 : Math.abs(Math.sin(T * 4.8)) * 0.04, lean, false);
+      kickerPose(null);
     }
     aimRing.lookAt(cam.position); diveRing.lookAt(cam.position);
     const pul = 1 + Math.sin(T * 6) * 0.06; aimRing.scale.setScalar(pul);
@@ -302,19 +372,15 @@ function scene3d(TH, stage, st) {
   raf = requestAnimationFrame(frame);
 
   const ray = new TH.Raycaster(), plane = new TH.Plane(new TH.Vector3(0, 0, 1), 0), hit = new TH.Vector3(), ndc = new TH.Vector2();
-  // camisa do goleiro: a cor de quem defende, menos amarelo (o pato já é amarelo)
-  const tint = hex => {
-    try { jersey.color.set(hex); } catch { jersey.color.set(0x3a86ff); }
-    const c = jersey.color; if (c.r > 0.65 && c.g > 0.5 && c.b < 0.45) jersey.color.set(0xe63946);
-  };
   return {
     setRole(r) {
       const nr = r === 'keep' ? 'keep' : 'kick';
       if (nr !== role) { role = nr; camNow.p = [...CAMS[role].p]; camNow.l = [...CAMS[role].l]; }
       size();
     },
-    reset() { play = null; bulge(0, 0, 0); aimRing.visible = diveRing.visible = false; },
-    keeperColor: tint,
+    reset() { play = null; react = null; bulge(0, 0, 0); aimRing.visible = diveRing.visible = false; },
+    // bonecos de quem defende e de quem bate
+    players(keeperLook, kickerLook) { setKeeper(keeperLook); setKicker(kickerLook); },
     pick(cx, cy) {
       const r = stage.getBoundingClientRect();
       ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
@@ -330,7 +396,7 @@ function scene3d(TH, stage, st) {
     },
     play(k, t0) {
       aimRing.visible = diveRing.visible = false;
-      play = { k, t0, T: flightMs(k.p) / 1000, f: track(k), pose: k.dive ? divePose(k.dive) : null, hit: 0 };
+      play = { k, t0, T: flightMs(k.p) / 1000, f: track(k), pose: k.dive ? divePose(k.dive) : null, hit: 0 }; react = null;
     },
     destroy() {
       cancelAnimationFrame(raf); ro.disconnect();
@@ -353,7 +419,7 @@ function sceneFlat(stage) {
   const home = () => { ball.style.cssText = 'left:50%;bottom:-24%;transform:translate(-50%,0) scale(1.4)'; duck.style.cssText = 'left:50%;bottom:0;transform:translateX(-50%)'; };
   home();
   return {
-    setRole() {}, keeperColor() {},
+    setRole() {}, players() {},
     reset() { cancelAnimationFrame(raf); home(); mark.hidden = true; },
     pick(cx, cy) {
       const r = goalEl.getBoundingClientRect();
@@ -558,7 +624,7 @@ export function mount(root, ctx) {
   function animate(k) {
     const t0 = performance.now() + (clock.toLocal(k.at) - Date.now());
     playing = k;
-    if (S) { S.keeperColor(lookOf(V.seats[k.kp]).shirt || '#3a86ff'); S.play(k, t0); }
+    if (S) { S.players(lookOf(V.seats[k.kp]), lookOf(V.seats[k.s])); S.play(k, t0); }
     const wait = clock.toLocal(k.at) - Date.now(), arr = clock.toLocal(k.arr) - Date.now();
     later(() => sfx('whoosh'), wait);
     later(() => {
@@ -578,7 +644,7 @@ export function mount(root, ctx) {
     if (G.phase === 'aim' && G.n !== curN) {
       curN = G.n; aim = null; dive = null; meter = 0; sent = !!G.mine; playing = null;
       role = me < 0 ? 'watch' : G.kicker === me ? 'kick' : 'keep';
-      if (S) { S.reset(); S.setRole(role === 'keep' ? 'keep' : 'kick'); S.keeperColor(lookOf(V.seats[G.keeper]).shirt || '#3a86ff'); }
+      if (S) { S.reset(); S.setRole(role === 'keep' ? 'keep' : 'kick'); S.players(lookOf(V.seats[G.keeper]), lookOf(V.seats[G.kicker])); }
       const banner = q('pkRole');
       banner.textContent = role === 'kick' ? 'Sua vez de bater!' : role === 'keep' ? 'Você está no gol!' : `${V.seats[G.kicker]?.name || '?'} vai bater`;
       banner.className = 'pk-role on ' + role;

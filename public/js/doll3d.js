@@ -384,9 +384,17 @@ export function buildDoll(THREE, look = {}) {
     if (o.isMesh) { o.updateMatrix(); o.geometry.computeBoundingBox(); box.copy(o.geometry.boundingBox).applyMatrix4(o.matrix); y = box.getCenter(c).y; }
     if (y > 1.65) { root.remove(o); o.position.y -= WAIST; upper.add(o); }
   }
-  root.userData.parts = { head, ...arms, upper, shadow, ...faceParts };
+  // pernas com pivô no quadril (andar, chutar, abrir no pulo do goleiro)
+  const legs = {};
+  for (const sx of [-1, 1]) { const lg = new T.Group(); lg.position.set(sx * HIP, 1.3, 0); root.add(lg); legs[sx < 0 ? 'legL' : 'legR'] = lg; }
+  for (const o of [...root.children]) {
+    if (!o.isMesh || o === shadow) continue;
+    o.updateMatrix(); o.geometry.computeBoundingBox(); box.copy(o.geometry.boundingBox).applyMatrix4(o.matrix); box.getCenter(c);
+    if (c.y < 1.34 && Math.abs(c.x) > 0.08) { const lg = c.x < 0 ? legs.legL : legs.legR; root.remove(o); o.position.sub(lg.position); lg.add(o); }
+  }
+  root.userData.parts = { head, ...arms, ...legs, upper, shadow, ...faceParts };
   // posição de descanso de cada peça, para as animações voltarem sempre ao mesmo lugar
-  root.userData.rest = new Map([head, upper, arms.left, arms.right, faceParts.mouth, ...faceParts.eyes, ...faceParts.shines, ...faceParts.brows]
+  root.userData.rest = new Map([head, upper, arms.left, arms.right, legs.legL, legs.legR, faceParts.mouth, ...faceParts.eyes, ...faceParts.shines, ...faceParts.brows]
     .map(o => [o, { p: o.position.clone(), r: o.rotation.clone(), s: o.scale.clone() }]));
   return root;
 }

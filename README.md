@@ -27,7 +27,7 @@ Android, iPhone) e pode ser **instalado como app**. Sem cadastro e sem banco de 
 | **Forca: Campanha** | o jogo do colega: 10 ou 25 fases com palavras cada vez maiores, vidas divididas, sozinho ou em turma · 1 a 4 |
 | **Sinuca 3D** | mesa 3D com física de verdade: a bola desliza e depois rola, tem efeito alto/baixo/lateral, throw no corte, efeito que abre ou fecha na tabela e caçapa de verdade (boca em ângulo, buraco fora da área de jogo, bola que espirra na quina). Três modos: **Bola 8** (lisas × listradas, 8 cantada), **Bola 9** (sempre na menor; quem matar a 9 ganha) e **Bola da vez** (bolas 1 a 10 valem pontos, falta dá pontos pro outro). Quatro mesas: bar, mesinha do boteco (caçapa larga), mesa grande do clube (caçapa justa) e fliperama neon. Toque pra mirar, pinça pra zoom, ajuste fino e bola na mão fácil de arrastar · 1 contra 1 |
 | **Arremesso 3D** | quadra de rua 3D: cada um com a sua cesta e a sua bola, arraste pra arremessar; quem fizer mais no tempo ganha, com prorrogação · 1 contra 1 |
-| **Pênaltis 3D** | um bate e o outro defende (um pato goleiro!), trocando a cada cobrança; mira + medidor de força contra o pulo escondido do goleiro; 3 ou 5 pra cada e morte súbita · 1 contra 1 |
+| **Pênaltis 3D** | um bate e o outro defende, cada um com o seu boneco 3D (o batedor corre e chuta, o goleiro pula no canto), trocando a cada cobrança; mira + medidor de força contra o pulo escondido do goleiro; 3 ou 5 pra cada e morte súbita · 1 contra 1 |
 | **Pula Barril** | brinquedo de festa em 3D: cada um enfia uma espada num furo do barril; um furo secreto faz o Capitão Pato pular lá de dentro e quem fizer pular perde uma vida; sobra um, ganhou · 2 a 6 |
 | **Tubarão Dentuço** | aperte de 1 a 3 dentes do tubarão por vez; um deles fecha a bocarra. Cada dente a mais vale uma ⭐ de coragem, e uma ⭐ paga uma cutucada secreta (só você descobre se aquele dente morde) · 2 a 6 |
 | **Pescaria** | laguinho 3D que gira com peixes abrindo e fechando a boca; todo mundo pesca ao mesmo tempo e o anzol só fisga boca aberta. Dourado vale 3; mais pontos quando a buzina tocar ganha · 2 a 6 |
@@ -111,7 +111,7 @@ public/
   js/forca-view.js      tela da Forca: Campanha (lousa, boneco em SVG e teclado)
   js/sinuca-view.js     tela da Sinuca 3D (mesa, taco, mira com bola fantasma, efeito, força; 2D sem WebGL)
   js/basquete-view.js   tela do Arremesso 3D (quadra de rua, arraste pra arremessar)
-  js/penaltis-view.js   tela dos Pênaltis 3D (estádio, pato goleiro, mira e medidor de força)
+  js/penaltis-view.js   tela dos Pênaltis 3D (estádio, bonecos dos jogadores, mira e medidor de força)
   js/toyframe.js        moldura dos brinquedos (cartões, carimbo, placar final, palco 3D)
   js/barril-view.js     tela do Pula Barril (barril 3D que gira, espadas, Capitão Pato; 2D sem WebGL)
   js/tubarao-view.js    tela do Tubarão Dentuço (bocarra 3D, dentes, dedo que cutuca; 2D sem WebGL)
