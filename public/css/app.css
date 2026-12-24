@@ -82,7 +82,7 @@ h1,h2{margin:0;font-weight:400}
 .net{font-size:13px;color:var(--warn);display:inline-flex;align-items:center;gap:6px}
 .net::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.3}}
-.lobby-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"code seats" "rules seats";gap:clamp(12px,2vw,20px);align-items:start}
+.lobby-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"stage stage" "code seats" "rules seats";gap:clamp(12px,2vw,20px);align-items:start}
 .code-card{grid-area:code;text-align:center}
 .seats-card{grid-area:seats}
 .rules-card{grid-area:rules}
@@ -220,7 +220,7 @@ h1,h2{margin:0;font-weight:400}
 
 @media (max-width:820px){
  .menu-grid{grid-template-columns:1fr}
- .lobby-grid{grid-template-columns:1fr;grid-template-areas:"code" "seats" "rules"}
+ .lobby-grid{grid-template-columns:1fr;grid-template-areas:"stage" "code" "seats" "rules"}
 }
 @media (max-width:600px){
  .bar{margin-bottom:8px}
@@ -244,8 +244,8 @@ h1,h2{margin:0;font-weight:400}
 
 /* ---------- placar da noite ---------- */
 .night-card{grid-area:night}
-.lobby-grid.has-night{grid-template-areas:"night night" "code seats" "rules seats"}
-@media (max-width:820px){.lobby-grid.has-night{grid-template-areas:"night" "code" "seats" "rules"}}
+.lobby-grid.has-night{grid-template-areas:"stage stage" "night night" "code seats" "rules seats"}
+@media (max-width:820px){.lobby-grid.has-night{grid-template-areas:"stage" "night" "code" "seats" "rules"}}
 .game-pick label{font-size:14px;color:var(--mute);font-weight:600}
 .game-pick select{width:100%;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);color:var(--ink);font-weight:700}
 .nt-awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:4px 0 16px}
@@ -297,3 +297,20 @@ h1,h2{margin:0;font-weight:400}
 @keyframes quick-ping{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.15);opacity:0}}
 @keyframes quick-bob{to{transform:translateY(-6px) rotate(-6deg)}}
 @media (prefers-reduced-motion:reduce){.quick-radar i,.quick-radar span{animation:none}.quick-radar i:first-child{opacity:.6}}
+
+/* palco 3D da sala de espera */
+.stage-card{grid-area:stage;padding:0;overflow:hidden;position:relative}
+.stage-card[hidden]{display:none}
+.lobby-stage{position:relative;height:clamp(210px,34vh,320px);background:radial-gradient(ellipse at 50% 20%,#2b2670 0%,#15123a 55%,#0b0a22 100%)}
+.lobby-stage canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+.ls-tags{position:absolute;inset:0;pointer-events:none;overflow:hidden;--slot:90px}
+.ls-name,.ls-say{position:absolute;left:0;top:0;will-change:transform}
+.ls-name{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:2px 7px 3px;border-radius:10px;background:#0b0a22d9;border:1px solid #f0cd7244;font:600 11px Outfit,sans-serif;color:var(--ink);max-width:var(--slot);white-space:nowrap}
+.ls-name b{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ls-name i{font-style:normal;font-size:8.5px;color:var(--brass);text-transform:uppercase;letter-spacing:.06em}
+.ls-name.me{border-color:#7fdcf7aa;box-shadow:0 0 10px #2b8fd066}
+.ls-name.away{opacity:.5}
+.ls-say{display:none;width:max-content;max-width:min(170px,calc(var(--slot) * 1.9));text-align:center;padding:5px 10px;border-radius:14px;background:#fff;color:#1a1640;font:700 12px/1.2 Outfit,sans-serif;box-shadow:0 4px 14px #0007;z-index:2}
+.ls-say::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.ls-say.on{display:block;animation:lsPop .25s ease-out}
+@keyframes lsPop{from{opacity:0;margin-top:8px}to{opacity:1;margin-top:0}}

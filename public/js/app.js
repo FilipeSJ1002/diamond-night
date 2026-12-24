@@ -37,6 +37,7 @@ import * as goView from './go-view.js';
 import { toon } from './toons.js';
 import { LOOKS, lookOf, cleanLook } from '../lib/cast.js';
 import { openEditor } from './editor.js';
+import { hasWebGL } from './three.js';
 import { applyCam, toggleCam, camMode, showChat } from './fun.js';
 import { createVoice } from './voice.js';
 import { nightHtml } from './night.js';
@@ -92,6 +93,7 @@ function teardown(keep, keepQuick) {
   if (!keepQuick) quickStop();
   if (session) session.close(keep);
   session = null; view = null;
+  closeStage3d();
   voice.update(null);
   music.setGame(null);
   unmountGame();
@@ -262,6 +264,7 @@ function onView(v) {
     notify(false);
     quickArrived(v);
   } else {
+    closeStage3d(); // libera a placa de vídeo para o jogo
     mountGame(v.game);
     document.body.dataset.game = v.game;
     renderBar(v);
@@ -276,7 +279,8 @@ function onView(v) {
 function chatShow(f) {
   if (!view) return;
   if (f.bot && chatter.level === 'nada') return;
-  if (view.status === 'lobby' || !gameUI) toast(`${f.name}: ${PHRASES[f.i] || ''}`);
+  if (view.status === 'lobby' && stage3d && view.seats[f.seat]) stage3d.say(f.seat, PHRASES[f.i] || '');
+  else if (view.status === 'lobby' || !gameUI) toast(`${f.name}: ${PHRASES[f.i] || ''}`);
   else showChat(f);
 }
 function feedToasts(v) {
@@ -528,6 +532,27 @@ function renderLobby(v) {
   $('gamePickRow').hidden = !host;
   if (host) $('gamePick').value = v.game;
   renderNight(v);
+  renderStage3d(v);
+}
+
+// ---------- palco 3D da sala de espera ----------
+// Os bonecos de quem está na mesa, com as roupas do provador. Só carrega o 3D se o aparelho aguenta.
+let stage3d = null, stage3dP = null;
+function renderStage3d(v) {
+  if (!hasWebGL()) return;
+  $('stageCard').hidden = false;
+  if (stage3d) { stage3d.update(v.seats, lookOf); return; }
+  if (stage3dP) return;
+  const p = stage3dP = import('./lobby3d.js').then(m => m.openLobby3d($('lobbyStage'))).then(st => {
+    if (stage3dP !== p) { st?.close(); return; }
+    stage3d = st;
+    if (!st) { $('stageCard').hidden = true; return; }
+    if (view?.status === 'lobby') st.update(view.seats, lookOf);
+  }).catch(() => { $('stageCard').hidden = true; if (stage3dP === p) stage3dP = null; });
+}
+function closeStage3d() {
+  stage3d?.close(); stage3d = null; stage3dP = null;
+  $('stageCard').hidden = true;
 }
 
 // ---------- placar da noite ----------

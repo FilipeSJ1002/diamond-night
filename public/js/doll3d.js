@@ -293,21 +293,25 @@ function outfit(L, F, g) {
     g.add(mesh(new T.TorusGeometry(0.22, 0.09, 12, 28), sm, [0, 2.58, 0], [Math.PI / 2 - 0.2, 0, 0]));
     g.add(mesh(new T.BoxGeometry(0.16, 0.45, 0.06), sm, [0.13, 2.3, 0.33], [-0.2, 0, 0.1]));
   }
-  // braços: manga conforme a peça de cima (a jaqueta cobre o braço todo)
+  // braços: manga conforme a peça de cima (a jaqueta cobre o braço todo).
+  // Cada braço fica num grupo com o pivô no ombro, para poder acenar e comemorar.
+  const arms = {};
   for (const sx of [-1, 1]) {
-    const S = [sx * SH[0], SH[1], 0], E = [sx * EL[0], EL[1], 0.02], W = [sx * WR[0], WR[1], 0.1];
+    const ag = new T.Group(); ag.position.set(sx * SH[0], SH[1], 0); g.add(ag); arms[sx < 0 ? 'left' : 'right'] = ag;
+    const o = [sx * SH[0], SH[1], 0], loc = p => p.map((v, i) => v - o[i]);
+    const S = [0, 0, 0], E = loc([sx * EL[0], EL[1], 0.02]), W = loc([sx * WR[0], WR[1], 0.1]);
     const sleeveLong = jac || F.top === 'shirt' || F.top === 'hoodie';
     const sm = jac || top;
-    if (F.top === 'tank' && !jac) limb(g, [S, E, W], 0.125, skin);
-    else if (sleeveLong) limb(g, [S, E, W], 0.14, sm);
+    if (F.top === 'tank' && !jac) limb(ag, [S, E, W], 0.125, skin);
+    else if (sleeveLong) limb(ag, [S, E, W], 0.14, sm);
     else {
       const mid = lerp3(S, E, 0.6);
-      limb(g, [S, lerp3(S, E, 0.3), mid], 0.155, sm, true, false);
-      g.add(mesh(new T.CylinderGeometry(0.158, 0.158, 0.05, 18), mat(shade(F.topc, 0.12), { roughness: 0.8 }), mid, [0, 0, sx * 0.29]));
-      limb(g, [mid, E, W], 0.12, skin, false, true);
+      limb(ag, [S, lerp3(S, E, 0.3), mid], 0.155, sm, true, false);
+      ag.add(mesh(new T.CylinderGeometry(0.158, 0.158, 0.05, 18), mat(shade(F.topc, 0.12), { roughness: 0.8 }), mid, [0, 0, sx * 0.29]));
+      limb(ag, [mid, E, W], 0.12, skin, false, true);
     }
-    if (sleeveLong) g.add(mesh(new T.CylinderGeometry(0.145, 0.145, 0.07, 16), mat(shade(jac ? F.jacketc : F.topc, 0.15), { roughness: 0.8 }), W, [0, 0, sx * 0.14]));
-    g.add(mesh(sph(0.13, 20), skin, [sx * (WR[0] + 0.03), WR[1] - 0.13, 0.12], null, [0.85, 1.05, 0.8]));
+    if (sleeveLong) ag.add(mesh(new T.CylinderGeometry(0.145, 0.145, 0.07, 16), mat(shade(jac ? F.jacketc : F.topc, 0.15), { roughness: 0.8 }), W, [0, 0, sx * 0.14]));
+    ag.add(mesh(sph(0.13, 20), skin, loc([sx * (WR[0] + 0.03), WR[1] - 0.13, 0.12]), null, [0.85, 1.05, 0.8]));
   }
   // jaqueta: casca aberta na frente por cima do tronco, com gola
   if (jac) {
@@ -343,6 +347,7 @@ function outfit(L, F, g) {
       g.add(mesh(new T.CylinderGeometry(1, 1, 1, 24), mat('#2a1a10', { roughness: 0.7 }), [x, 0.03, 0.06], null, [0.175, 0.06, 0.3]));
     }
   }
+  return arms;
 }
 
 export function buildDoll(THREE, look = {}) {
@@ -356,7 +361,7 @@ export function buildDoll(THREE, look = {}) {
   const root = new T.Group();
   const shadow = new T.Mesh(new T.CircleGeometry(0.75, 40), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.005; shadow.scale.set(1, 0.6, 1); root.add(shadow);
-  outfit(L, F, root);
+  const arms = outfit(L, F, root);
   const head = new T.Group(); head.position.set(0, 3.22, 0.02); head.scale.setScalar(0.64); root.add(head);
   const skinM = mat(L.skin, { roughness: 0.5 });
   head.add(new T.Mesh(headGeo(1), skinM));
@@ -365,6 +370,7 @@ export function buildDoll(THREE, look = {}) {
   const skull = new T.Group(); skull.scale.set(...HS); head.add(skull);
   hair(L, skull); hat(L, skull); skullExtras(L, skull);
   accessories(L, 'none', head);
+  root.userData.parts = { head, ...arms, shadow };
   return root;
 }
 // libera a memória de um boneco que saiu de cena
